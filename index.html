@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>융복합 연구지도 | 국내 주저자 논문 분석</title>
+<meta name="description" content="2010–2025년 한국 소속 제1저자·교신저자의 영문 논문을 대상으로 SCIE·SSCI 저널 목록과 대조한 분야 결합, 연구 토픽 및 소속 기관 통계.">
+<link rel="stylesheet" href="style.css">
+<script defer src="data.js"></script><script defer src="app.js"></script><script defer src="lock.js"></script></head>
+<body><a class="skip" href="#main">본문 바로가기</a>
+<header id="top"><div class="wrap head">
+<a class="brand" href="./">융복합 연구지도</a>
+<div class="actions"><button id="sizeBtn" aria-pressed="false">글자 확대</button><button id="contrastBtn" aria-pressed="false">고대비</button><button id="unlock" aria-haspopup="dialog">비공개 노트</button></div></div></header>
+<main id="main" class="wrap"><article>
+<div class="mast"><h1>한국의 융복합 연구</h1>
+<p>국내 소속 주저자의 영문 논문 · 2010–2025</p></div>
+<div class="lead"><p id="intro" aria-live="polite"></p><p id="opening"></p></div>
+<section id="flows">
+<figure><figcaption><b>그림 1.</b> 주제 순위에 따른 연구 분야의 결합</figcaption>
+<div class="plot" id="plot"></div><div id="hint" role="status"></div>
+<p class="fine">왼쪽은 1순위 토픽, 오른쪽은 2순위 토픽의 분야임. 양쪽의 상위 8개 분야를 각각 표시함. 띠가 넓을수록 해당 조합의 논문이 많음.</p>
+<div class="tabs"><button aria-pressed="true" id="showFlow">그림 보기</button><button id="showList" aria-pressed="false">전체 조합을 표로 보기</button></div></figure>
+</section>
+<section id="orgs"><h2>대학과 연구소의 융복합 연구</h2>
+<p class="prose" id="comparison"></p><p class="prose">복수 소속이거나 주저자가 여러 명이면 한 편이 여러 유형에 포함될 수 있음. 각 유형 안에서는 같은 논문을 한 번만 셈.</p>
+<details><summary>기관 유형별 집계표</summary><div class="scroll" id="sector"></div></details></section>
+<section id="topics"><h2>토픽별 주저자의 소속</h2><p class="prose" id="topicNote"></p>
+<details id="browse"><summary>다른 토픽과 소속 기관 찾기</summary>
+<div class="explore panel">
+<div class="directory"><div class="tools"><select id="field" aria-label="1순위 분야"></select><label class="query"><input type="search" id="q" placeholder="토픽 검색" aria-label="토픽명 검색"></label></div>
+<div class="listhead"><b>토픽명</b><span>논문 수 ↓</span></div>
+<div id="entries"></div><div id="pager"></div></div>
+<div id="detail" aria-live="polite"></div>
+</div>
+<p class="fine">5편 이상인 토픽과 토픽별 상위 8개 기관(5편 이상)만 개별 표시함. 기관별로 논문 한 편을 한 번씩 집계하며, 복수 소속으로 기관 간 중복이 발생할 수 있음.</p>
+</details></section>
+
+<section id="annual"><h2>연도별 관측 범위</h2>
+<p class="prose" id="timeNote"></p><p class="prose" id="coverageNote"></p>
+<details><summary>2010~2025년 전체 집계표</summary><div class="scroll" id="annualTable"></div>
+<p class="fine">이 표는 선택 조건과 관계없이 각 연도의 두 저자 조건 및 두 색인의 합집합을 기준으로 함.</p></details></section>
+<section id="method"><h2>자료와 방법</h2><p class="prose" id="scope"></p>
+<details><summary>모집단과 주저자 소속 판정</summary><ul>
+<li>2010~2025년 OpenAlex 보관본에서 한국 기관이 한 곳 이상 연결된 일반 논문과 리뷰 1,714,283편을 선별함. 원부에서 확인되는 철회·중복 논문을 제외함. 이 중 1,713,391편은 OpenAlex에서 논문 ID와 발행연도를 다시 대조함.</li>
+<li>제1저자 또는 교신 표시가 있는 저자 본인에게 대한민국 기관이 연결된 경우를 포함함. 마지막 저자를 교신저자로 간주하지 않음. 교신 정보가 누락된 논문은 교신저자 기준에서 과소 관측될 수 있음.</li>
+<li>OpenAlex에서 언어가 영어로 분류된 논문 중 국내 소속 주저자가 확인된 1,386,701편을 발행연도별 SCIE·SSCI 저널 목록과 대조함. 영문 국제학술지의 조작적 정의이며 국내 발행 영문 저널도 포함함. 개별 논문의 Web of Science 등재 여부나 소속 저자의 국적은 판정하지 않음.</li>
+<li>논문 기준으로 두 저자 조건 또는 두 색인이 겹치면 한 번만 셈. 저자 수는 OpenAlex 고유 저자 ID 기준이며 동명이인, ID 분리, 식별자 누락의 영향을 받음.</li></ul></details>
+<details><summary>융복합 후보와 분야 결합 기준</summary><ul>
+<li>OpenAlex 토픽을 점수순으로 정렬하고, 상위 두 토픽의 분야가 다르면서 2순위 점수가 0.10 이상인 논문을 융복합 후보로 분류함. 비중의 분모는 선택 조건에 맞는 대조 논문 전체임.</li>
+<li>분야 간 방향은 토픽 순위임. 지식 전파 방향이나 인과관계로 해석할 수 없음. 분류 점수는 연구의 질을 나타내지 않음. 두 토픽이 확보되지 않은 논문도 분모에 포함되므로 보수적으로 해석할 필요가 있음.</li>
+<li id="sensitivity"></li></ul></details>
+<details><summary>저널 대조와 기관 분류의 한계</summary><ul>
+<li>OpenAlex의 ISSN과 발행연도별 목록을 연결함. 보관본에서 누락된 일부 ISSN은 NTIS 등록 성과의 DOI와 연도가 일치하고 ISSN이 유일할 때 보완함. 해당 논문은 연구비 지원 성과에 편중될 수 있음.</li>
+<li id="supplement"></li>
+<li>대학, 독립 연구소(확인된 분원 포함), 의료기관, 기업, 기타·미분류로 구분함. 대학 부설 연구소나 병원 소속의 표기 방식에 따라 분류가 달라질 수 있음. 소속은 논문에 기록된 시점 기준임.</li>
+<li>연도별 저널 목록, 식별자, 영어·교신 정보 확보율이 달라 단순 증감을 전국 연구 활동의 변화로 일반화하기 어려움.</li>
+</ul></details>
+<div class="sources"><a href="https://help.openalex.org/data/works/">OpenAlex 논문 ↗</a><a href="https://help.openalex.org/data/topics/">토픽 분류 ↗</a><a href="https://mjl.clarivate.com/home">저널 확인 ↗</a><a href="coverage.csv" download>연도별 목록 출처 ↓</a></div>
+</section>
+<section id="appendix"><h2>부록</h2>
+<details id="controls"><summary>분석 조건 변경</summary><form id="filters">
+<label>발행 연도<select id="year"></select></label>
+<label>학술지 색인<select id="index"><option value="0">SCIE + SSCI</option><option value="1">SCIE</option><option value="2">SSCI</option></select></label>
+<label>한국 소속 저자<select id="role"><option value="0">제1저자 또는 교신저자</option><option value="1">제1저자</option><option value="2">교신저자</option></select></label>
+<button type="reset" class="btn">초기화</button><button type="button" class="apply" id="apply">결과 보기</button>
+</form></details>
+<details><summary>자료 내려받기</summary><div class="downloads"><button id="export">분야별 결합과 기관 유형 CSV</button><button id="exportTopics">검색 결과의 토픽과 기관 CSV</button><button id="exportAnnual">연도별 전체 통계 CSV</button></div></details>
+</section></article></main>
+<footer><div class="wrap"><b>융복합 연구지도</b><span>독립 연구 프로젝트 · <a href="https://www.krds.go.kr/">KRDS</a> 기반</span><a href="https://github.com/Gahyoun/korea-interdisciplinary-atlas">GitHub ↗</a><a href="#top">맨 위로</a></div></footer>
+</body></html>
