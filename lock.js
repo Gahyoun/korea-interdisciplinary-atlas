@@ -3,8 +3,8 @@
   const limit = 32 * 1024 * 1024;
   const css = `
     dialog.note-reader {width:min(57rem,94vw); max-width:94vw; max-height:91dvh; padding:0;
-      border:1px solid #c7d3e7; border-radius:0; margin:auto; background:white; color:#0a1a4a;
-      box-sizing:border-box; box-shadow:0 1rem 5rem #0a1a4a2b; font:1.6rem/1.75 "Nanum Gothic",sans-serif}
+      border:1px solid #c7d3e7; border-radius:.8rem; margin:auto; background:white; color:#0a1a4a;
+      box-sizing:border-box;  font:1.6rem/1.75 var(--font)}
     dialog.note-reader[open] {display:flex; flex-direction:column}
     dialog.note-reader::backdrop {background:#0a1a4a73}
     dialog.note-reader.reading {width:min(104rem,94vw); height:88dvh}
@@ -13,19 +13,19 @@
       border-bottom:1px solid #dce3ee;flex:none}
     .note-reader .nr-head h2 {margin:0 auto 0 0;color:#0a1a4a;font-size:2.1rem}
     .note-reader button,.note-reader input {font:inherit;letter-spacing:normal;min-height:4.4rem;
-      color:#0a1a4a;background:white;border:1px solid #96accb;border-radius:0;padding:.7rem 1.4rem}
+      color:#0a1a4a;background:white;border:1px solid #96accb;border-radius:.8rem;padding:.7rem 1.4rem}
     .note-reader button {cursor:pointer;font-weight:700}
-    .note-reader button:hover {border-color:#1446a0;background:#eef4ff}
+    .note-reader button:hover {border-color:var(--blue);background:#eef4ff}
     .note-reader button:focus-visible,.note-reader input:focus-visible,.note-reader article:focus-visible {
       outline:3px solid #3975d4;outline-offset:2px}
     .note-reader button[type=submit],.note-reader [role=tab][aria-selected=true] {
-      color:white;background:#1446a0;border:1px solid #1446a0}
+      color:white;background:var(--blue);border:1px solid var(--blue)}
     .note-reader button:disabled {cursor:wait;opacity:.65}
     .note-reader form {display:grid;gap:1.6rem;padding:2.4rem;overflow:auto}
     .note-reader label {display:grid;gap:.6rem;font-weight:700;min-width:0}
     .note-reader input {width:100%;min-width:0;font-weight:400}
-    .note-reader input::file-selector-button {margin-right:1rem;background:#eef4ff;color:#1446a0;
-      font:inherit;border:none;padding:.4rem 1rem;border-radius:0;cursor:pointer}
+    .note-reader input::file-selector-button {margin-right:1rem;background:#eef4ff;color:var(--blue);
+      font:inherit;border:none;padding:.4rem 1rem;border-radius:.8rem;cursor:pointer}
     .note-reader p {margin:0;color:#344568;font-size:1.55rem}
     .note-reader [role=status] {min-height:2.5rem;color:#9a3131}
     .note-reader .nr-tabs {overflow-x:auto;padding:.9rem 2.4rem}
@@ -35,9 +35,9 @@
     .note-reader article p {white-space:pre-wrap;margin:.5rem 0;color:#202e4c;font-size:1.65rem}
     .note-reader article h3,.note-reader article h4 {font-size:2rem;color:#0a1a4a;margin:2.4rem 0 1rem}
     .note-reader article h3:first-child {margin-top:0}
-    .note-reader article h4 {font-size:1.8rem;color:#1446a0}
+    .note-reader article h4 {font-size:1.8rem;color:var(--blue)}
     .note-reader pre {white-space:pre;overflow:auto;background:#f5f8fc;padding:1.2rem;
-      font:1.45rem/1.7 ui-monospace,monospace; color:#233c69;border-radius:0}
+      font:1.45rem/1.7 ui-monospace,monospace; color:#233c69;border-radius:.8rem}
     @media(max-width:600px){.note-reader article,.note-reader form,.note-reader .nr-head,.note-reader .nr-tabs{padding:1.4rem}}
   `;
 
