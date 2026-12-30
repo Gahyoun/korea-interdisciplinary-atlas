@@ -13,17 +13,18 @@
 <main id="main" class="wrap"><article>
 <div class="mast"><h1>한국의 융복합 연구</h1>
 <p>국내 소속 주저자의 영문 논문 · 2010–2025</p></div>
-<div class="lead"><p id="intro" aria-live="polite"></p><p id="opening"></p></div>
-<section id="flows">
-<figure><figcaption><b>그림 1.</b> 주제 순위에 따른 연구 분야의 결합</figcaption>
-<div class="plot" id="plot"></div><div id="hint" role="status"></div>
-<p class="fine">왼쪽은 1순위 토픽, 오른쪽은 2순위 토픽의 분야임. 양쪽의 상위 8개 분야를 각각 표시함. 띠가 넓을수록 해당 조합의 논문이 많음.</p>
-<div class="tabs"><button aria-pressed="true" id="showFlow">그림 보기</button><button id="showList" aria-pressed="false">전체 조합을 표로 보기</button></div></figure>
+<div class="lead"><p id="intro" aria-live="polite"></p><p id="definition"></p></div>
+<section id="orgs"><h2>대학과 연구소의 논문 수와 비중</h2>
+<p class="prose" id="comparison"></p><p class="prose" id="rates"></p>
+<p class="prose" id="overlap"></p><p class="prose" id="limits"></p>
+<details><summary>의료기관과 기업을 포함한 기관 유형별 집계표</summary><div class="scroll" id="sector"></div></details></section>
+<section id="flows"><h2>한 논문에서 함께 나타난 연구 분야</h2>
+<p class="prose" id="pairNote"></p>
+<div id="ranked" class="scroll"></div>
+<p class="fine">A와 B는 각 행의 첫째와 둘째 분야임. 순위는 논문에 부여된 토픽 점수 기준임.</p>
+<details><summary>분야 쌍 전체 보기</summary><div class="scroll" id="allPairs"></div></details>
 </section>
-<section id="orgs"><h2>대학과 연구소의 융복합 연구</h2>
-<p class="prose" id="comparison"></p><p class="prose">복수 소속이거나 주저자가 여러 명이면 한 편이 여러 유형에 포함될 수 있음. 각 유형 안에서는 같은 논문을 한 번만 셈.</p>
-<details><summary>기관 유형별 집계표</summary><div class="scroll" id="sector"></div></details></section>
-<section id="topics"><h2>토픽별 주저자의 소속</h2><p class="prose" id="topicNote"></p>
+<section id="topics"><h2>토픽별 주저자의 소속</h2><p class="prose" id="topicNote"></p><p class="prose" id="case"></p>
 <details id="browse"><summary>다른 토픽과 소속 기관 찾기</summary>
 <div class="explore panel">
 <div class="directory"><div class="tools"><select id="field" aria-label="1순위 분야"></select><label class="query"><input type="search" id="q" placeholder="토픽 검색" aria-label="토픽명 검색"></label></div>

@@ -4,82 +4,45 @@ const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 const field=i=>i<0?'기타 분야':D.fields[i],selected=id=>$(id).selectedOptions[0].text;
 const sec={U:'대학',R:'독립 연구소',H:'의료기관',C:'기업',O:'기타·미분류'};
 
-let x,listMode=false,pg=0,chosen,filtered=[],k=0;
+let x,pg=0,chosen,filtered=[],k=0;
 const limit=6;
 function table(headers,rows,label){
  return '<table aria-label="'+label+'"><thead><tr>'+headers.map(a=>'<th scope="col">'+a+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr><th scope="row">'+r[0]+'</th>'+r.slice(1).map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
 }
 const pairHeads=['1순위 분야','2순위 분야','논문 수','후보 내 비중'];
 function flow(){
- $('showFlow').setAttribute('aria-pressed',!listMode);$('showList').setAttribute('aria-pressed',listMode);
- const plot=$('plot'),hint=$('hint');plot.scrollTop=0;plot.scrollLeft=0;
- if(!x.m){plot.innerHTML='<p class="empty">해당 조건에서 확인된 융복합 후보가 없음.</p>';hint.textContent='';return}
- const [a,b,n]=x.pairs[0];
- const normal='융복합 후보 기준　서로 다른 분야의 토픽 두 개가 상위에 있고 2순위 점수가 0.10 이상인 경우';
- hint.innerHTML=normal;
- if(listMode){plot.innerHTML=table(pairHeads,x.pairs.map(([a,b,n])=>[field(a),field(b),fmt(n),pct(n,x.m)]),'분야별 결합 전체');return}
- const colors=['#1446a0','#228bd3','#0b859c','#4862b7','#45b8e4','#21677f','#638cce','#49acae','#97abc3'];
- function side(idx){
-  const amounts=new Map();
-  for(const r of x.pairs)amounts.set(r[idx],(amounts.get(r[idx])||0)+r[2]);
-  const sorted=[...amounts].sort((a,b)=>b[1]-a[1]);
-  const keep=sorted.slice(0,8);
-  if(sorted.length>8)keep.push([-1,sorted.slice(8).reduce((s,d)=>s+d[1],0)]);
-  const scale=(350-0)/x.m, gap=13;let y=57;
-  return keep.map(([id,v],j)=>{const h=v*scale,z={id,v,h,y,c:colors[j],at:y};y+=h+gap;return z});
+ const combined=new Map();
+ for(const [f,t,n] of x.pairs){
+  const key=[f,t].sort((a,b)=>a-b).join('-');
+  if(!combined.has(key))combined.set(key,{f,t,ab:n,ba:0,total:n});
+  else {const c=combined.get(key);c.ba=n;c.total+=n}
  }
- const L=side(0),R=side(1),group=(nodes,id)=>nodes.findIndex(d=>d.id===id)===-1?nodes.length-1:nodes.findIndex(d=>d.id===id);
- const grid=L.map(()=>R.map(()=>0));
- for(const [a,b,n] of x.pairs)grid[group(L,a)][group(R,b)]+=n;
- const canvas=document.createElement('canvas');
- canvas.setAttribute('role','img');canvas.setAttribute('aria-label','1순위와 2순위의 분야 연결. 양쪽에서 각각 상위 8개 분야를 표시함. 전체 수치는 표 보기에서 확인 가능.');canvas.tabIndex=0;plot.replaceChildren(canvas);
- const w=plot.clientWidth,mobile=w<720,tiny=w<440,h=mobile?478:501;
- const dpr=Math.max(1,window.devicePixelRatio||1);canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.height=h+'px';canvas.style.width='100%';
- const ctx=canvas.getContext('2d'),margin=tiny?Math.min(93,w*.278):mobile?128:Math.min(218,w*.25),X=margin,Y=w-margin,links=[];
- const power=mobile?292:350;
- const block=tiny?5:9;
- for(const data of [L,R]){let y=mobile?26:28;for(const z of data){z.y=y;z.h=z.v*power/x.m;z.at=y;y+=z.h+(mobile?19:14)}}
- for(let i=0;i<L.length;i++)for(let j=0;j<R.length;j++){
-  const v=grid[i][j];if(!v)continue;
-  const l=L[i],r=R[j],a=l.at,b=r.at,h=v*power/x.m;
-  const band=new Path2D(),p=X+(Y-X)*.45,q=Y-(Y-X)*.45;
-  band.moveTo(X,a);band.bezierCurveTo(p,a,q,b,Y,b);band.lineTo(Y,b+h);band.bezierCurveTo(q,b+h,p,a+h,X,a+h);band.closePath();
-  const msg=field(l.id)+' × '+field(r.id)+'　'+fmt(v)+'편 · '+pct(v,x.m);
-  links.push({i,j,msg,band,color:l.c,v});l.at+=h;r.at+=h;
- }
- let pinned=-1;
- function mark(idx){
-  const item=links[idx];
-  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
-  for(const [i,z] of links.entries()){
-   ctx.fillStyle=z.color;ctx.globalAlpha=item?(i===idx?.9:.06):document.body.classList.contains('high')?.66:.35;ctx.fill(z.band)
-  }
-  for(const [j,data] of [L,R].entries()){
-   const left=j===0,dx=left?X-block:Y,tx=left?dx-(tiny?6:12):dx+block+(tiny?6:12);
-   ctx.textAlign=left?'right':'left';ctx.textBaseline='middle';let last=-20;
-   for(const [i,z] of data.entries()){
-    const cy=Math.max(last+(mobile?32:27),z.y+z.h/2);last=cy;
-    ctx.globalAlpha=!item||item[left?'i':'j']===i?1:.43;
-    ctx.fillStyle=z.c;ctx.fillRect(dx,z.y,block,Math.max(z.h,1));
-    let label=field(z.id);
-    if(tiny)label=label.replace('생화학·분자생물학','생화학 등').replace('약리·독성학','약리학 등').replace('면역·미생물학','면역학 등');
-    ctx.fillStyle='#0a1a4a';ctx.font='700 '+(tiny?12:mobile?13:15)+'px "Nanum Gothic",sans-serif';
-    if(mobile){ctx.fillText(label,tx,cy-7,margin-block-7);ctx.font='12px Arial';ctx.fillStyle='#4e6078';ctx.fillText(fmt(z.v),tx,cy+9)}
-    else{ctx.fillText(label+'   '+fmt(z.v),tx,cy,margin-block-13)}
-   }
-  }
-  ctx.globalAlpha=1;ctx.setTransform(1,0,0,1,0,0);
-  hint.innerHTML=item?'<strong>'+item.msg+'</strong>　'+(pinned===idx?'선택 해제 가능':'선택하면 고정'):normal;
- }
- function hit(e){
-  const rect=canvas.getBoundingClientRect(),px=e.clientX-rect.left,py=e.clientY-rect.top;
-  return links.findLastIndex(z=>ctx.isPointInPath(z.band,px,py));
- }
- canvas.onpointermove=e=>{if(e.pointerType!=='mouse')return;const id=hit(e);canvas.style.cursor=id>=0?'pointer':'default';mark(id<0?pinned:id)};
- canvas.onpointerleave=()=>mark(pinned);
- canvas.onclick=e=>{const i=hit(e);pinned=i===pinned?-1:i;mark(pinned)};
- canvas.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Escape'].includes(e.key)){e.preventDefault();pinned=e.key==='Escape'?-1:(pinned+(e.key==='ArrowLeft'?-1:1)+links.length)%links.length;mark(pinned)}};
- mark(-1);
+ const pairs=[...combined.values()].sort((a,b)=>b.total-a.total);
+ const rows=pairs.map(r=>[field(r.f)+' · '+field(r.t),fmt(r.ab),fmt(r.ba),fmt(r.total),pct(r.total,x.m)]);
+ const header=['분야 A · 분야 B','A가 1순위','B가 1순위','합계','후보 내 비중'];
+ const r=pairs[0];
+ $('pairNote').textContent=r?'두 토픽의 순위가 뒤바뀌어도 분야가 같으면 한 조합으로 묶음. 가장 흔한 조합은 ‘'+field(r.f)+' · '+field(r.t)+'’임. 전체 융복합 후보 중 '+fmt(r.total)+'편('+pct(r.total,x.m)+')이 이 조합에 해당함.':'해당 조건에서 분류된 분야 쌍이 없음.';
+ $('ranked').innerHTML=table(header,rows.slice(0,5),'논문 수가 많은 상위 다섯 분야 쌍');
+ $('allPairs').innerHTML=table(header,rows,'모든 분야 쌍');
+}
+function reading(){
+ const date=+$('year').value?selected('year'):'2010~2025년';
+ const ed=+$('index').value,role=+$('role').value;
+ const edition=['SCIE 또는 SSCI','SCIE','SSCI'][ed],who=['제1저자 또는 교신저자','제1저자','교신저자'][role];
+ const [u,r]=[x.sectors.U||[0,0],x.sectors.R||[0,0]];
+ const diff=u[0]&&r[0]?r[1]/r[0]-u[1]/u[0]:0;
+ const shared=x.overlap[1];
+ $('intro').innerHTML='대학과 연구소는 발표하는 논문의 전체 규모가 다름. 따라서 <strong>융복합 논문이 어디에서 더 많이 나오는지</strong>와 <strong>각 기관의 논문 중 융복합 연구가 얼마나 큰 비중을 차지하는지</strong>를 구분해 살펴봄.';
+ $('definition').textContent=date+'에 발표된 영문 논문 가운데 '+who+'가 한국 기관 소속이고 발행연도의 '+edition+' 목록에 저널이 있는 '+fmt(x.n)+'편을 분석함. OpenAlex가 각 논문에 부여한 상위 두 토픽의 분야가 다르고 2순위 점수가 0.10 이상인 '+fmt(x.m)+'편('+pct(x.m,x.n)+')을 융복합 후보로 분류함.';
+ $('comparison').innerHTML='대학 소속 주저자가 참여한 융복합 후보는 <strong>'+fmt(u[1])+'편</strong>, 독립 연구소는 <strong>'+fmt(r[1])+'편</strong>임. '+(u[1]>r[1]&&r[1]?'대학에서 관측된 편수가 연구소의 '+(u[1]/r[1]).toFixed(1)+'배임.':'');
+ $('rates').innerHTML='각 유형의 전체 논문을 분모로 두면 대학은 '+fmt(u[0])+'편 중 <strong>'+pct(u[1],u[0])+'</strong>, 연구소는 '+fmt(r[0])+'편 중 <strong>'+pct(r[1],r[0])+'</strong>임. '+(Math.abs(diff)>.0005?(diff>0?'연구소':'대학')+'에서 융복합 후보의 비중이 '+Math.abs(diff*100).toFixed(1)+'%p 높음.':'두 유형의 비중 차이는 0.1%p 미만임.');
+ $('overlap').textContent='대학과 연구소 소속이 함께 확인된 융복합 후보 '+fmt(shared)+'편은 양쪽에 한 번씩 포함됨. '+(r[1]?'연구소의 융복합 후보 중 '+pct(shared,r[1])+'가 여기에 해당함. ':'')+'한 사람이 두 소속을 기재한 경우와 두 기관의 연구자가 각각 주저자로 참여한 경우를 모두 포함하므로 기관 간 공동연구율과 구별해야 함.';
+ $('limits').textContent='기관별 전공 구성과 연구팀 규모에 따라 서로 다른 분야가 함께 나타날 가능성도 달라짐. 위 비중은 두 집단에서 관측된 차이이며 기관 유형 자체의 효과로 해석할 수 없음.';
+ const t=x.topics[0],top=t?D.topics[t[0]]:'';
+ $('topicNote').textContent='융복합 후보 '+fmt(x.m)+'편에서 한국 소속 주저자 ID '+fmt(x.auth)+'개와 기관 ID '+fmt(x.inst)+'개를 확인함. 기관별로 같은 논문에 주저자가 여러 명이면 논문은 한 번만 세고, 저자는 식별자별로 따로 셈.';
+ $('case').textContent=t?'예를 들어 1순위 토픽이 ‘'+top+'’인 융복합 후보는 '+fmt(t[2])+'편임. '+(t[6].U?'이 가운데 대학 소속 주저자가 참여한 논문은 '+fmt(t[6].U)+'편, 독립 연구소 소속 주저자가 참여한 논문은 '+fmt(t[6].R||0)+'편임. ':'')+'해당 토픽의 전체 논문 수와 구별할 필요가 있음.':'현재 조건에서는 5편 이상인 토픽이 없음.';
+ const y0=D.years[0],y1=D.years.at(-1);
+ $('timeNote').textContent='두 색인과 두 주저자 조건을 통합한 전체 자료에서 융복합 후보는 2010년 '+fmt(y0.indexed)+'편 중 '+fmt(y0.mixed)+'편('+pct(y0.mixed,y0.indexed)+'), 2025년 '+fmt(y1.indexed)+'편 중 '+fmt(y1.mixed)+'편('+pct(y1.mixed,y1.indexed)+')임. 연도별 저널 목록과 교신 정보의 확보 범위가 달라 이 차이를 실제 증가율로 해석하기 어려움.';
 }
 
 function detail(){
@@ -103,7 +66,7 @@ function directory(){
  bs.forEach((b,i)=>b.onclick=()=>{pg+=i?1:-1;directory();$('pager').querySelectorAll('button')[i].focus()});
  $('exportTopics').disabled=!filtered.length;detail()
 }
-const sectHeaders=['소속 유형','대조 논문','융복합 후보','후보 주저자 ID','융복합 비중','비율'];
+const sectHeaders=['소속 유형','대조 논문','융복합 후보','후보 주저자 ID','융복합 비중'];
 const annualHeaders=['연도','원부 논문','영문·국내 주저자','SCIE','SSCI','색인 중복','대조 논문','융복합 후보','후보 비중'];
 const annualRows=D.years.map(y=>[y.yr,y.records,y.any_kr,y.scie,y.ssci,y.both_indexes,y.indexed,y.mixed,pct(y.mixed,y.indexed)]);
 function annual(){
@@ -113,26 +76,15 @@ function annual(){
 function update(){
  k=+$('year').value*100+10*+$('index').value+ +$('role').value;x=D.groups[k];
  if(!x)return;
- const date=+$('year').value?selected('year'):'2010~2025년';
- const edition=['SCIE 또는 SSCI','SCIE','SSCI'][+$('index').value];
- const roleText=['제1저자 또는 교신저자','제1저자','교신저자'][+$('role').value];
- const [u,r]=[x.sectors.U||[0,0],x.sectors.R||[0,0]];
- const main=x.pairs[0], reverse=main&&x.pairs.find(p=>p[0]===main[1]&&p[1]===main[0]);
- $('intro').innerHTML=date+' '+roleText+'가 한국 기관에 소속된 영문 논문 중 '+fmt(x.n)+'편이 발행연도의 '+edition+' 학술지 목록과 일치함. 이 중 <strong>'+fmt(x.m)+'편('+pct(x.m,x.n)+')</strong>을 융복합 후보로 분류함.';
- $('opening').textContent=main?'1순위가 '+field(main[0])+', 2순위가 '+field(main[1])+'인 논문이 '+fmt(main[2])+'편으로 가장 많음. '+(reverse?'두 분야의 순서가 바뀐 '+fmt(reverse[2])+'편을 더하면 '+fmt(main[2]+reverse[2])+'편임.':''):'';
- $('comparison').textContent='대학 소속 주저자가 참여한 융복합 후보는 '+fmt(u[1])+'편, 독립 연구소는 '+fmt(r[1])+'편임. 각 유형의 대조 논문을 분모로 할 때 융복합 후보의 비중은 대학 '+pct(u[1],u[0])+', 연구소 '+pct(r[1],r[0])+'임.';
- const t=x.topics[0];
- $('topicNote').textContent='융복합 후보에서 확인한 국내 주저자의 고유 저자 ID는 '+fmt(x.auth)+'개, 소속 기관 ID는 '+fmt(x.inst)+'개임. '+(t?'1순위 토픽 가운데 가장 많이 관측된 주제는 '+D.topics[t[0]]+'('+fmt(t[2])+'편)임. '+(t[5].length?'주요 소속은 '+t[5].slice(0,3).map(v=>D.orgs[v[0]]+' '+fmt(v[2])+'편').join(', ')+' 순임.':''):'');
- const y0=D.years[0],y1=D.years.at(-1);
- $('timeNote').textContent='전체 기준으로 융복합 후보는 2010년 대조 논문 '+fmt(y0.indexed)+'편 중 '+fmt(y0.mixed)+'편('+pct(y0.mixed,y0.indexed)+'), 2025년 '+fmt(y1.indexed)+'편 중 '+fmt(y1.mixed)+'편('+pct(y1.mixed,y1.indexed)+')임. 연도별 저널과 교신저자 정보의 확보 범위가 달라 이 차이를 실제 증가율로 해석하기 어려움.';
+ reading();
  const yr=+$('year').value,ed=+$('index').value;
  const incomplete=!yr||([2011,2012,2013].includes(yr)&&ed!==2)||([2017,2018,2020].includes(yr)&&ed!==1);
  $('scope').textContent='발행연도별 저널 목록과 ISSN이 일치한 관측치임. '+(incomplete?'선택 기간에 부분 목록이 포함됨. ':'')+'개별 논문의 WoS 등재 여부는 별도 확인이 필요함.';
  $('sensitivity').textContent='현재 조건에서 두 분야를 모두 확인한 논문은 '+fmt(x.el)+'편임. 점수 기준을 0.20 이상으로 높이면 융복합 후보는 '+fmt(x.m20)+'편('+pct(x.m20,x.n)+')임.';
  $('supplement').textContent='현재 조건에서 NTIS로 저널 식별자를 보완한 논문은 '+fmt(x.supp)+'편('+pct(x.supp,x.n)+')임.';
  const rows=Object.entries(sec).filter(([s])=>x.sectors[s]);
- const max=Math.max(...rows.map(([s])=>x.sectors[s][1]/x.sectors[s][0]),.01);
- $('sector').innerHTML=table(sectHeaders,rows.map(([s,label])=>{const [n,m,a]=x.sectors[s];return [label,fmt(n),fmt(m),fmt(a),'<meter aria-label="'+label+' 비중" max="'+max+'" value="'+m/n+'"></meter>',pct(m,n)]}),'소속 유형 간 비교');
+
+ $('sector').innerHTML=table(sectHeaders,rows.map(([s,label])=>{const [n,m,a]=x.sectors[s];return [label,fmt(n),fmt(m),fmt(a),pct(m,n)]}),'소속 유형 간 비교');
  const fs=[...new Set(x.topics.map(r=>r[1]))].sort((a,b)=>field(a).localeCompare(field(b),'ko'));
  $('field').innerHTML='<option value="all">전체 분야</option>'+fs.map(i=>'<option value="'+i+'">'+field(i)+'</option>').join('');
  $('q').value='';pg=0;chosen=null;flow();directory();
@@ -144,7 +96,7 @@ function csv(name,rows){
 }
 $('export').onclick=()=>{
  const head=['발행 연도','색인','저자','대조 논문','융복합 후보','비중','후보 주저자 ID','후보 소속 기관','두 토픽 관측','0.20 기준 후보','두 색인 일치','NTIS 보완'];
- csv('분야결합_'+k,[head,[selected('year'),selected('index'),selected('role'),x.n,x.m,pct(x.m,x.n),x.auth,x.inst,x.el,x.m20,x.dual,x.supp],[],sectHeaders.filter((_,i)=>i!==4),...Object.entries(x.sectors).map(([s,[n,m,a]])=>[sec[s],n,m,a,pct(m,n)]),[],pairHeads,...x.pairs.map(([a,b,n])=>[field(a),field(b),n,pct(n,x.m)])]);
+ csv('분야결합_'+k,[head,[selected('year'),selected('index'),selected('role'),x.n,x.m,pct(x.m,x.n),x.auth,x.inst,x.el,x.m20,x.dual,x.supp],[],sectHeaders,...Object.entries(x.sectors).map(([s,[n,m,a]])=>[sec[s],n,m,a,pct(m,n)]),[],pairHeads,...x.pairs.map(([a,b,n])=>[field(a),field(b),n,pct(n,x.m)])]);
 };
 $('exportTopics').onclick=()=>csv('토픽별기관_'+k,[['기간','색인','주저자','토픽','분야','논문','주저자 ID','기관 수','대학 논문','연구소 논문','의료기관 논문','기업 논문','기타 논문','기관명','유형','기관 논문','기관 주저자 ID'],...filtered.flatMap(([t,f,n,a,h,ls,types={}])=>(ls.length?ls:[[]]).map(([id,s,m,v])=>[selected('year'),selected('index'),selected('role'),D.topics[t],field(f),n,a,h,...Object.keys(sec).map(s=>types[s]||0),D.orgs[id],sec[s],m,v]))]);
 $('exportAnnual').onclick=()=>csv('연도별_관측범위_2010_2025',[[...annualHeaders,'영문 논문','국내 제1저자','국내 교신저자','두 조건 동시','저널 ISSN 확인','목록 주의'],...annualRows.map((r,i)=>{const y=D.years[i];return [...r,y.eng,y.first_kr,y.corr_kr,y.both_kr,y.venue,[2011,2012,2013].includes(r[0])?'SCIE 부분':[2017,2018,2020].includes(r[0])?'SSCI 부분':r[0]===2010?'SCIE JCR 대조':'']})]);
@@ -153,9 +105,6 @@ const init=Number(new URLSearchParams(location.search).get('view'));
 if(Number.isInteger(init)&&D.groups[init]){$('year').value=Math.floor(init/100);$('index').value=Math.floor(init%100/10);$('role').value=init%10}
 $('filters').onchange=update;$('filters').onreset=()=>setTimeout(update);$('filters').onsubmit=e=>e.preventDefault();
 $('q').oninput=$('field').onchange=()=>{pg=0;directory()};
-$('showList').onclick=()=>{listMode=true;flow()};$('showFlow').onclick=()=>{listMode=false;flow()};
 $('contrastBtn').onclick=()=>{$('contrastBtn').setAttribute('aria-pressed',document.body.classList.toggle('high'));flow()};
 $('sizeBtn').onclick=()=>{const big=document.documentElement.classList.toggle('big');$('sizeBtn').setAttribute('aria-pressed',big);$('sizeBtn').textContent=big?'기본 크기':'글자 확대';flow()};
 annual();update();
-let sw=$('plot').clientWidth;
-new ResizeObserver(()=>{const w=$('plot').clientWidth;if(w!==sw&&!listMode){sw=w;flow()}}).observe($('plot'));
