@@ -25,9 +25,6 @@ rows = read('결과표/분과별_요약')
 of = {r['분과']: r for r in rows}
 ranks = read('결과표/조건별_순위')
 total = {r['항목']: r['값'] for r in read('결과표/전체')}
-top = {}
-for r in read('결과표/분과별_큰_토픽'):
-    top.setdefault(r['분과'], r)
 groups = {g: [r for r in rows if r['계열'] == g] for g in dict.fromkeys(r['계열'] for r in rows)}
 strong = [r['분과'] for r in rows if r['판정'] == '강함']
 hits = lambda r: f"{r['상위 1/3에 든 조건 수']}/{r['전체 조건 수']}"
@@ -50,23 +47,31 @@ conds = {s: list(dict.fromkeys(r['조건'] for r in ranks if r['신호'] == s)) 
 always = set(strong).intersection(*(without(s) for s in signals))
 edge = [k for k in strong if k not in always]
 n_cond = sum(len(c) for c in conds.values())
-bme, bones = of['의공학'], top['역사·고고학']
+join = ', '.join
+bme = of['의공학']
 refs = {r['분과']: r for r in read('결과표/참고문헌으로_다시')}
 stay = [k for k in strong if refs[k]['계열 안 상위 1/3'] == '예']
 leave = [k for k in strong if k not in stay]
-topic_rank = 1 + sum(float(r[near]) > float(bme[near]) for r in groups['공학'])
-ref_rank = int(refs['의공학']['전체 섞임의 계열 안 순위'])
+how = {r['근거']: r for r in read('결과표/학과_확인')}
+known = 100 - sum(float(how[k]['비중(%)']) for k in ('학과를 알 수 없음', '해외 소속', '주저자의 소속 표기 없음'))
+named = {r['분과']: r for r in read('결과표/이름_대응과_비교')}
+by_name = {k for k, r in named.items() if r['판정: 이름'] == '강함'}
+CHECK = {'exact': '판정: 같은 대학의 학과명만', 'nobig': '판정: 가장 큰 대학 제외'}
+passed = {c: {k for k, r in named.items() if r[v] == '강함'} for c, v in CHECK.items()}
+few = {c: [k for k in strong if named[k][v] == '500편 미만'] for c, v in CHECK.items()}
+core = [k for k in strong if k in stay and all(k in s for s in passed.values())]
+moved = lambda c: f"{join(k for k in strong if k not in passed[c] and k not in few[c])}은 빠지고 {join(k for k in named if k in passed[c] and k not in strong)}가 들어옴. {join(few[c])}은 500편 미만이 됨."
+same = sum(int(r['학과로 정한 논문 수']) * float(r['학과 논문 중 이름이 맞는 세부분야에 든 비중(%)'] or 0) for r in named.values()) / sum(int(r['학과로 정한 논문 수']) for r in named.values())
 # 본문의 문장이 기대는 사실. 자료가 바뀌면 여기서 멈춤.
-assert set(strong) == without(None) and len(rows) == 56 and n_cond == 30
-assert bones['OpenAlex 토픽'].startswith('Forensic Anthropology') and top['의공학']['OpenAlex 토픽'].startswith('Advanced Sensor and Energy Harvesting')
-assert '의공학' in stay and abs(topic_rank - ref_rank) <= 3
-assert of['환경공학']['상위 1/3에 든 조건 수'] == '0' and of['화학공학']['판정'] == '아님'
+assert set(strong) == without(None) and n_cond == 30
+assert bme['영역 결합의 계열 안 순위 범위'].startswith('1–1/') and bme['전체 분과에서 상위 1/3에 든 조건 수'] == bme['전체 조건 수'] == '30'
+assert of['화학공학']['판정'] == '아님' and '의공학' in core
 own = lambda k: f"{k} {dec(at[k, '기본']['값'], 1)}% → {dec(at[k, OWN]['값'], 1)}%"
 dropped = [x.rsplit(' ', 1)[0] for x in total['500편 미만이라 뺀 분과'].split(' · ')]
 
 # ---- 본문 ----
 found = '\n'.join(f"- <b>{g}</b> {len(r)}개 중 {sum(x['판정'] == '강함' for x in r)}개\n  - "
-                  + ', '.join(f'<span class="keep">{x["분과"]} {hits(x)}</span>' for x in r if x['판정'] == '강함') for g, r in groups.items())
+                  + join(f'<span class="keep">{x["분과"]} {hits(x)}</span>' for x in r if x['판정'] == '강함') for g, r in groups.items())
 body = [
     f'<p class="lead">의공학처럼 학과가 따로 있으면서 다른 분야와 자주 결합하는 분과를 찾음. {len(rows)}개 분과 중 {len(strong)}개가 기준을 바꿔도 남음.</p>',
     row('강한 분과', f'{len(rows)}개 중 {len(strong)}개', items(found + f'''
@@ -78,8 +83,9 @@ body = [
     f'오른쪽 숫자는 계열 안 상위 1/3에 든 조건 수임.</figcaption></figure>',
     row('비교 대상', '학과가 따로 있는 분과', items(f'''
 - 4년제 대학에 학과 소계열이 있는 분과를 독립분과로 봄.
-  - 학과 이름과 직접 맞는 OpenAlex 세부분야를 연결하고, 1순위 토픽이 그 세부분야인 논문을 셈.
-  - {num(total['비교한 논문'])}편을 비교함. 500편 미만인 {len(dropped)}개({', '.join(dropped)})는 제외함.
+  - 논문에 적힌 주저자의 소속을 <a href="https://github.com/Gahyoun/korea-university-department-evolution">학교별 국문·영문 학과명</a>과 맞춰 분과를 정함.
+  - 논문의 {known:.0f}%에서 학과를 확인함. 연구원과 기업, 학과를 적지 않은 논문은 빠짐.
+  - {num(total['비교한 논문'])}편을 비교함. 500편 미만인 {len(dropped)}개({join(dropped)})는 제외함.
 - 방법론과 같이 공개본에서 다시 구성한 자료를 사용함. 본문의 분석 조건을 바꿔도 이 항목은 바뀌지 않음.''')),
     row('융합의 네 신호', '토픽과 학술지 기준', items('''
 - <b>다른 분야와 결합.</b> 점수 0.10 이상인 2·3순위 토픽이 26개 분야 중 다른 분야인 논문의 비중임.
@@ -90,28 +96,33 @@ body = [
 - 같은 계열의 분과끼리 비교함.
 - 조건의 2/3 이상에서 계열 안 상위 1/3에 들면 강함, 1/3 이상이면 조건에 따라 다름으로 둠.'''), jump='<a href="#disciplineRules" class="jump">조건 목록 ↓</a>'),
     verdict(f'''
-- 의공학 논문 {num(bme['논문 수'])}편 중 {bme[far]}%가 생명·보건의료·사회 영역과 결합함.
+- 의공학과 논문 {num(bme['논문 수'])}편 중 {bme[far]}%가 생명·보건의료·사회 영역과 결합함. 이 비중은 조건을 바꿔도 공학 1위임.
   - 기계공학은 {of['기계공학'][far]}%, 전기·전자공학은 {of['전기·전자공학'][far]}%, 전체 논문은 {total[far]}%임.
+  - 계열을 나누지 않고 {len(rows)}개를 한꺼번에 비교해도 {n_cond}개 조건 모두에서 상위 1/3에 듦.
+- 참고문헌, 같은 대학의 학과명, 가장 큰 대학 제외의 세 검사를 모두 통과한 분과는 {len(core)}개임.
+  - {join(core)}
 - 네 신호 중 어느 하나를 빼도 {len(always)}개는 강함으로 남음.
-  - {', '.join(edge)}은 기준선에 걸쳐 있음.
+  - {join(edge)}은 기준선에 걸쳐 있음.
 - 토픽 대신 참고문헌의 분야로 다시 재도 {len(strong)}개 중 {len(stay)}개가 계열 안 상위 1/3에 남음.
-  - {', '.join(leave)}은 빠짐.''', f'''
+  - {join(leave)}은 빠짐.''', f'''
 - {len(strong)}개 분과가 가장 융합적인 학문임.''', f'''
-- 논문의 토픽이 두 분야에 걸친 정도를 잰 값임. 분과 안에 자리 잡은 융합은 세지 않음.
-  - 의공학은 전용 토픽이 많아 낮게 나왔을 수 있어 참고문헌으로 확인함. 공학 {len(groups['공학'])}개 중 {ref_rank}위로, 토픽으로 잰 {topic_rank}위와 크게 다르지 않음.
+- 분과를 무엇으로 정하는지에 따라 목록이 바뀜.
+  - 학과 대신 이름이 비슷한 OpenAlex 세부분야로 정하면, 실제 학과와 같은 논문이 {same:.0f}%뿐임. 학과를 확인한 OpenAlex 의공학 논문 중 의공학과가 쓴 것은 {float(named['의공학']['이름이 맞는 세부분야 논문 중 그 학과의 비중(%)']):.0f}%임.
+  - 두 방법에서 모두 강한 분과는 {len(by_name & set(strong))}개임. {join(k for k in named if k in by_name and k not in strong)}은 이름으로 정했을 때만 강했음.
 - 결합이 잦아도 상대가 이웃 분야이면 강함에 들지 않음.
-  - 화학공학은 {of['화학공학'][near]}%가 다른 분야와 결합하지만, 다른 영역과는 {of['화학공학'][far]}%임.
-  - 환경공학도 {of['환경공학'][near]}%와 {of['환경공학'][far]}%임.''', f'''
-- 계열을 나누지 않고 {len(rows)}개를 한꺼번에 비교하는 경우.
-  - 의공학은 {bme['전체 조건 수']}개 조건 중 {bme['56개 전체에서 상위 1/3에 든 조건 수']}개에서만 상위 1/3에 듦.
-- 학과가 속한 계열의 영역도 자기 영역으로 보는 경우. 다른 영역과 결합한 비중이 크게 줄어듦.
-  - {', '.join(own(k) for k in ('도시·교통공학', '식품영양학', '산업공학'))}
-- 전공별 검토를 거쳐 학과와 세부분야의 연결이 바뀌는 경우. 아직 검토하지 않음.'''),
+  - 화학공학은 {of['화학공학'][near]}%가 다른 분야와 결합하지만, 다른 영역과는 {of['화학공학'][far]}%임.''', f'''
+- 같은 대학의 학과명과 정확히 맞은 논문만 쓰는 경우.
+  - {moved('exact')}
+- 분과마다 논문이 가장 많은 대학을 빼는 경우.
+  - {moved('nobig')}
+- 학과가 속한 계열의 영역도 자기 영역으로 보는 경우. 다른 영역과 결합한 비중이 줄어듦.
+  - {join(own(k) for k in ('도시·교통공학', '식품영양학', '산업공학'))}
+- 소계열이 정해지지 않은 융합학과를 분과로 나눠 넣는 경우. 지금은 빠져 있음.'''),
     row('해석 범위', '', items(f'''
-- 학과와 세부분야의 대응표는 이름을 보고 정함.
-  - OpenAlex의 의공학은 국내 의공학과보다 넓음. {top['의공학']['분과 안 비중(%)'].split('.')[0]}%가 센서·에너지 수확 토픽임.
+- 주저자의 학과를 기준으로 함. 공저자의 학과는 보지 않음.
+  - 의대의 기초교실과 병원은 대부분 의학으로 묶임.
+- 같은 이름의 학과도 대학마다 소계열이 다를 수 있음. 대학별 공시를 따름.
 - 인문사회는 국제 학술지에 실린 논문만 포함함.
-  - 역사·고고학은 {num(of['역사·고고학']['논문 수'])}편이며, {bones['분과 안 비중(%)'].split('.')[0]}%가 법의인류학·생물고고학 토픽임.
 - 결합 비중은 연구의 질이나 실제 협업을 나타내지 않음.'''), cls='caution'),
 ]
 MEANING = {'기본': '점수 0.10 이상, 전체 기간, 두 색인', '점수 0.20': '토픽 점수 하한을 0.20으로 올림', '점수 0.30': '토픽 점수 하한을 0.30으로 올림', '종합지 제외': '여러 분야를 고르게 싣는 학술지를 뺌',
@@ -125,7 +136,7 @@ body.append(details('disciplineTable', f'{len(rows)}개 분과 전체 표', ''.j
     f'<h3>{g}</h3>' + table(f'{g} 분과별 결합 비중', ['분과', '판정', '조건 수', '학과 수', '논문 수', '다른 분야 %', '다른 영역 %', '다른 영역 지면 %', '상대 폭', '함께 나온 분야'],
     [(r['분과'], r['판정'], hits(r), r['학과 수 2025'], num(r['논문 수']), r[near], r[far], r['다른 영역 지면(%)'], r['상대 분야의 폭'], r['함께 나온 분야 상위 3']) for r in L]) for g, L in groups.items())
     + '<p class="fine">학과 수는 2025년 4년제 대학의 학과 소계열 기준임(대학알리미 공시). 함께 나온 분야는 2·3순위 토픽에서 많은 순임.</p>'
-    '<div class="sources">' + ''.join(f'<a href="{BASE}/{f}.csv" download>{t}</a>' for f, t in (('결과표/분과별_요약', '전체 표 CSV'), ('결과표/조건별_순위', '조건별 순위 CSV'), ('결과표/참고문헌으로_다시', '참고문헌으로 다시 잰 표 CSV'), ('입력/학과_세부분야_대응표', '학과·세부분야 대응표 CSV')))
+    '<div class="sources">' + ''.join(f'<a href="{BASE}/{f}.csv" download>{t}</a>' for f, t in (('결과표/분과별_요약', '전체 표 CSV'), ('결과표/조건별_순위', '조건별 순위 CSV'), ('결과표/참고문헌으로_다시', '참고문헌으로 다시 잰 표 CSV'), ('결과표/이름_대응과_비교', '이름 대응과 비교 CSV')))
     + f'<a href="https://github.com/Gahyoun/korea-interdisciplinary-atlas/tree/main/{BASE}">계산 코드</a></div>'))
 data = [{'name': r['분과'], 'group': r['계열'], 'strong': r['판정'] == '강함', 'verdict': r['판정'], 'hits': hits(r), 'n': int(r['논문 수']), 'near': float(r[near]), 'far': float(r[far])} for r in rows]
 section = ('  <section id="disciplines" class="chapter"><p class="tag">05 · 비교</p><h2>융합이 강한 독립분과</h2>\n' + '\n'.join(body)

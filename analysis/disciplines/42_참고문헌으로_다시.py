@@ -6,11 +6,10 @@ from scipy.stats import hypergeom, spearmanr
 
 H = Path(__file__).resolve().parent; RAW = os.environ['KR_RAW']; DRAW = 20  # 참고문헌을 20건으로 맞춤
 read = lambda f: list(csv.DictReader(open(H/f, encoding='utf-8-sig', newline='')))
-unit = {r['OpenAlex 세부분야 코드']: r['분과'] for r in read('입력/학과_세부분야_대응표.csv')}
 base = {r['분과']: r for r in read('결과표/분과별_요약.csv')}
 d = duckdb.connect(); d.execute(f"attach '{RAW}/run/atlas.duckdb' as a (read_only)")
-d.execute('create table u(sf varchar, g varchar)'); d.executemany('insert into u values(?,?)', [(s, g) for s, g in unit.items() if g in base])
-d.execute("create table p as select replace(wid,'W','')::bigint id, g, row_number() over(order by wid)-1 i from a.core join u on sf=sf1 where t1 is not null")
+d.execute('create table u(g varchar)'); d.executemany('insert into u values(?)', [(g,) for g in base])
+d.execute(f"create table p as select id, g, row_number() over(order by id)-1 i from a.core join '{RAW}/oa/dept.parquet' dept on id=replace(wid,'W','')::bigint join u on u.g=dept.u where t1 is not null")
 q = d.execute(f'''select i, m.sf//100-11 f, count(*) n from read_parquet('{RAW}/oa/cit/map/*.parquet') m
  join (select distinct i, ref from read_parquet('{RAW}/oa/cit/out/*.parquet') e join p using(id) where ref<>id) e on e.ref=m.id group by 1, 2''').fetchnumpy()
 g = np.array([r[0] for r in d.execute('select g from p order by i').fetchall()]); M = np.zeros((len(g), 26), int); M[q['i'], q['f']] = q['n']

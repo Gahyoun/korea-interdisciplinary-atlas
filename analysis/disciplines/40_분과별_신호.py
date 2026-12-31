@@ -1,13 +1,14 @@
 # 학과가 따로 있는 분과마다 다른 분야와 결합한 정도를 네 신호로 재고, 조건을 바꿔 계열 안 순위를 냄
-import collections, csv, json, os
+# 분과는 주저자의 학과(39번)로 정함. '이름'을 붙여 실행하면 이름이 비슷한 OpenAlex 세부분야로 정한 처음 방식을 따로 계산하고, '엄격'을 붙이면 같은 대학의 학과명과 맞은 논문만 쓰며, '큰대학'을 붙이면 분과마다 논문이 가장 많은 국내 기관의 논문을 뺌
+import collections, csv, json, os, sys
 from pathlib import Path
 import duckdb, numpy as np
 from scipy.stats import hypergeom
 
-H = Path(__file__).resolve().parent; RAW = os.environ['KR_RAW']; MIN, DRAW = 500, 60  # 분과별 최소 편수, 폭을 잴 때 맞추는 결합 수
+H = Path(__file__).resolve().parent; RAW = os.environ['KR_RAW']; BYNAME, STRICT, BIG = ('이름' in sys.argv, '엄격' in sys.argv, '큰대학' in sys.argv); OUT = Path(RAW)/'run'/('strict' if STRICT else 'nobig') if STRICT or BIG else H/'결과표'/('이름_기준' if BYNAME else ''); OUT.mkdir(exist_ok=True); MIN, DRAW = 500, 60  # 분과별 최소 편수, 폭을 잴 때 맞추는 결합 수
 read = lambda f: list(csv.DictReader(open(H/'입력'/f, encoding='utf-8-sig', newline='')))
 def save(name, head, rows):
-    with open(H/'결과표'/f'{name}.csv', 'w', encoding='utf-8-sig', newline='') as f: csv.writer(f).writerows([head, *rows])
+    with open(OUT/f'{name}.csv', 'w', encoding='utf-8-sig', newline='') as f: csv.writer(f).writerows([head, *rows])
 
 UNIT = {r['분과']: r for r in read('분과_목록.csv')}
 SUB = {r['OpenAlex 세부분야 코드']: r['분과'] for r in read('학과_세부분야_대응표.csv')}
@@ -15,10 +16,15 @@ AREA = {f: a for a, s in {'생명': '11 13 24 28 30', '사회': '12 14 18 20 32 
 FIELD = dict(zip(range(11, 37), '농업·생물 예술·인문 생화학·분자생물 경영 화학공학 화학 컴퓨터과학 의사결정과학 지구과학 경제·금융 에너지 공학 환경과학 면역·미생물 재료과학 수학 의학 신경과학 간호·영양 약리·약학 물리·천문 심리학 사회과학 수의학 치의학 보건전문직'.split()))
 
 d = duckdb.connect(); d.execute(f"attach '{RAW}/run/atlas.duckdb' as a (read_only)")
-for t, m in (('sm', SUB), ('dm', AREA), ('hm', {k: r['학과 계열의 영역'] for k, r in UNIT.items()})):
+for t, m in (('sm', SUB if BYNAME else {'-': '-'}), ('dm', AREA), ('hm', {k: r['학과 계열의 영역'] for k, r in UNIT.items()})):
     d.execute(f'create table {t}(k varchar, v varchar)'); d.executemany(f'insert into {t} values(?,?)', list(m.items()))
+d.execute("create table g as " + ("select replace(wid,'W','')::bigint id, v from a.core join sm on k=sf1" if BYNAME else f"select id, u v from '{RAW}/oa/dept.parquet' where u in (select k from hm){" and h='같은 대학의 학과명'" if STRICT else ''}"))
+if BIG:
+    d.execute(f"create table og as select distinct g.id, v, o.id org from g join read_parquet('{RAW}/oa/aff/*.parquet', union_by_name=true) f on f.id=g.id and (f.fr or f.cr), unnest(f.inst) q(o) where o.country_code='KR'")
+    d.execute("create table bigorg as select v, arg_max(org, (n, org)) org, max(n) n from (select v, org, count(*) n from og group by all) group by 1")
+    d.execute("delete from g where id in (select og.id from og join bigorg using(v, org))"); print(d.execute("select v, org, n from bigorg order by v").fetchall())
 d.execute('''create table w as select c.t1, c.y, c.src, c.sc, c.f1, a.v g1, x.v d1, h.v home, c.s2::float s2, c.f2, b.v g2, y.v d2, w.tp[3].s::float s3, w.tp[3].f f3, e.v g3, z.v d3
- from a.core c join (select i, tp from a.w) w using(i) left join sm a on a.k=c.sf1 left join sm b on b.k=c.sf2 left join sm e on e.k=w.tp[3].sf
+ from a.core c join (select i, tp from a.w) w using(i) left join g a on a.id=replace(c.wid,'W','')::bigint left join sm b on b.k=c.sf2 left join sm e on e.k=w.tp[3].sf
  left join dm x on x.k=c.f1 left join dm y on y.k=c.f2 left join dm z on z.k=w.tp[3].f left join hm h on h.k=a.v where c.t1 is not null''')
 d.execute('create table big as select g1 g, arg_max(t1, n) t from (select g1, t1, count(*) n from w where g1 is not null group by 1, 2) group by 1')
 
@@ -70,7 +76,7 @@ for k in KEEP:
     out.append((g, k, '강함' if 3*h >= 2*n else '조건에 따라 다름' if 3*h >= n else '아님', h, n, wide[k], UNIT[k]['학과 수 2025'], r[0], *(round(x, 1) for x in r[1:]),
                 f'{min(order[k])}–{max(order[k])}/{size[g]}', ' · '.join(FIELD[i+11] for i in np.argsort(-PAIR[k])[:3])))
 out.sort(key=lambda x: (G.index(x[0]), -x[3]/x[4], -x[9]))
-save('분과별_요약', ['계열', '분과', '판정', '상위 1/3에 든 조건 수', '전체 조건 수', '56개 전체에서 상위 1/3에 든 조건 수', '학과 수 2025', '논문 수', '다른 분야와 결합(%)', '다른 영역과 결합(%)', '다른 영역 지면(%)', '상대 분야의 폭', '영역 결합의 계열 안 순위 범위', '함께 나온 분야 상위 3'], out)
+save('분과별_요약', ['계열', '분과', '판정', '상위 1/3에 든 조건 수', '전체 조건 수', '전체 분과에서 상위 1/3에 든 조건 수', '학과 수 2025', '논문 수', '다른 분야와 결합(%)', '다른 영역과 결합(%)', '다른 영역 지면(%)', '상대 분야의 폭', '영역 결합의 계열 안 순위 범위', '함께 나온 분야 상위 3'], out)
 calc(); allp = d.execute('''select count(*), avg((a2 or a3)::int)*100, avg(((a2 and d2<>d1) or (a3 and d3<>d1))::int)*100 from v''').fetchone()
 save('전체', ['항목', '값'], [('1순위 토픽이 있는 논문', allp[0]), ('다른 분야와 결합(%)', round(allp[1], 1)), ('다른 영역과 결합(%)', round(allp[2], 1)), ('비교한 분과', len(KEEP)), ('비교한 논문', sum(BASE[k][0] for k in KEEP)), (f'{MIN}편 미만이라 뺀 분과', ' · '.join(f"{k} {BASE.get(k, [0])[0]}편" for k in UNIT if k not in KEEP))])
 NAME = json.load(open(f'{RAW}/oa/meta/topics.json'))
