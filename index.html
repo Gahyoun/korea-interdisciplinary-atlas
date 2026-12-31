@@ -21,7 +21,10 @@
   <script src="prior-view.js?v=screen2" defer></script>
   <script src="topic-view.js?v=screen2" defer></script>
   <script src="disciplines.js?v=screen2" defer></script>
-  <script src="app.js?v=screen2" defer></script>
+  <link rel="stylesheet" href="evidence.css?v=1">
+  <script src="analysis/evidence/summary.js?v=1" defer></script>
+  <script src="evidence.js?v=1" defer></script>
+  <script src="app.js?v=scope1" defer></script>
   <script src="lock.js?v=study4" defer></script>
 </head>
 <body>
@@ -37,7 +40,8 @@
    <a href="#top" aria-current="location"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3H19V21H5Z M9 3V21 M12 8H16"/></svg><span>홈 · 연구 개요</span></a>
   </div>
   <div><b class="cat">Ⅰ. 관측 범위</b>
-   <a href="#findings"><small>↳</small><span>재분류와 계열별 연구비</span></a>
+   <a href="#evidence"><small>↳</small><span>초록·참고문헌 재분석</span></a>
+   <a href="#findings"><small>↳</small><span>제목 기준과 연구비</span></a>
    <a href="#overview"><small>01</small><span>연구 질문과 자료</span></a>
   </div>
   <div><b class="cat">Ⅱ. 비교</b>
@@ -78,18 +82,103 @@
    <p id="period"></p>
    <p class="standfirst">서로 다른 분야의 연구 대상과 방법이 한 논문에 함께 나타나는지 살펴봄. <a href="#screen">같은 연구 주제를 세분한 쌍은 제외함.</a></p>
    <ul class="items" id="summary" aria-live="polite"></ul>
-   <p class="go"><a href="funding.html" class="cta">계열별 연구비 비교 →</a><a href="#orgs" class="jump">대학과 연구소 ↓</a></p>
+   <p class="go"><a href="#evidence" class="cta">논문별 재판정 ↓</a><a href="funding.html" class="jump">연구비 비교 →</a></p>
   </div>
   <figure id="heroFig">
-   <div class="plothead"><b>연도별 융복합 후보</b><select id="heroMetric" aria-label="첫 그림 표시 지표"><option value="share">비중</option><option value="count">편수</option></select></div>
+   <div class="plothead"><b>재판정 후 연도별 후보</b><select id="heroMetric" aria-label="첫 그림 표시 지표"><option value="share">비중</option><option value="count">편수</option></select></div>
+   <label for="evMode" class="evMode">판정 범위　<select id="evMode"><option value="all">핵심 + 확장 후보</option><option value="core">핵심 후보만</option></select></label>
    <div id="heroPlot"></div>
-   <figcaption>비중의 분모는 각 기관 유형의 해당 연도 전체 논문 수임. 세로축은 관측 범위에 맞춤.</figcaption>
+   <figcaption>비중의 분모는 각 기관 유형의 해당 연도 전체 논문 수임. 세로축은 관측 범위에 맞춤. <a href="#evNewTrend">연도별 표 ↓</a></figcaption>
   </figure>
  </section>
  <article id="page">
+  <section id="evidence" class="chapter">
+   <p class="tag">재분석 · 2010–2025년 전체</p>
+   <h2>제목에서 보인 두 주제가 초록과 참고문헌에도 나타나는가</h2>
+   <p class="dek" id="evLead"></p>
+   <div class="row">
+    <div class="name"><h3>분석 대상</h3><p>875,085편에서 출발</p></div>
+    <ul class="items">
+     <li>국내 소속 제1저자 또는 교신저자가 있는 영문 논문 중 해당 연도의 SCIE·SSCI 저널 목록과 대조한 자료임. 개별 논문의 WoS 등재 여부는 미확인임.</li>
+     <li>상위 세 토픽 중 점수가 각각 0.10 이상이고, 분야군이 다르며 인접 예외에도 해당하지 않는 조합을 모두 찾음. <b>26,710편의 34,086개 논문·토픽 쌍</b>을 대조함. 대상 논문을 임의로 추출하지 않음. 한 논문에 여러 쌍이 있어도 편수는 한 번만 셈.</li>
+     <li>기존 3,944편은 제목 어휘와 학술지 구성에서 두 토픽의 유사도가 모두 상위 5% 밖인 논문임. 이번에는 어느 한 기준에서라도 가까워 앞서 제외한 19,340편과 토픽별 기준 문헌이 부족한 3,426편까지 포함함.</li>
+     <li id="evCoverage"></li>
+     <li id="evSteps"></li>
+    </ul><a href="#evRules" class="jump">판정 기준 ↓</a>
+   </div>
+   <figure class="evFigure">
+    <div class="plothead"><b>어느 단계에서 후보가 달라졌는가</b><label>보기 <select id="evUnit"><option value="number">논문 수</option><option value="percent">각 행의 비중</option></select></label></div>
+    <div id="evBars" aria-live="polite"></div>
+    <figcaption>막대 전체는 해당 행의 논문 수임. 파란색은 핵심 후보, 보라색은 확장 후보, 회색은 근거가 부족하거나 인접한 조합, 빗금은 자료 부족으로 보류한 경우임.</figcaption>
+   </figure>
+   <details id="evFull"><summary>단계별 판정표와 연도별 편수</summary>
+    <div class="scroll" id="evCross" tabindex="0"></div>
+    <p>인접 보류는 두 근거가 모두 있어도 연구 내용이 가까운 경우임. 프로필 부족은 비교할 단일 주제 논문이 적어 토픽별 기준을 세우기 어려운 경우임. 교차 근거 부족은 초록과 인용이 동일한 쌍을 함께 지지하지 않은 경우임. 자료 부족 2,588편과 프로필 부족 3,426편을 합한 6,014편은 판정 보류임. 한 논문에 여러 사유가 겹치면 표의 왼쪽부터 먼저 해당하는 칸에 셈.</p>
+    <h3>연도별로 같은 수준의 자료가 확보됐는가</h3>
+    <p>50단어 이상 초록의 확보율은 2021년 97.5%, 2025년 86.9%임. 초록과 참고문헌의 최소 조건을 충족하고 두 토픽의 비교 자료까지 있는 논문을 판정 가능으로 셈. 마지막 열의 분모는 해당 연도에 판정 가능한 논문 수임.</p>
+    <div class="scroll" id="evAnnual" tabindex="0"></div>
+    <p><a href="analysis/evidence/screen.csv" download>판정표 CSV</a>　<a href="analysis/evidence/by-year.csv" download>연도별 CSV</a></p>
+   </details>
+   <div class="row">
+    <div class="name"><h3>제목으로 선별한 830편의 변화</h3><p>첫 검토 범위 3,944편</p></div>
+    <ul class="items">
+     <li id="evRecheck"></li>
+     <li id="evBefore"></li>
+     <li>예를 들어 식물 스트레스 반응과 나노입자 합성·응용을 함께 다룬 후보 19편 중 16편이 핵심 기준을 통과함. 나노입자 약물전달과 첨단 약물전달 시스템은 제목 유사도 1위로 계속 제외함.</li>
+    </ul><a href="#evPairs" class="jump">세부 조합 ↓</a>
+   </div>
+   <details id="evSwap"><summary>같은 분야의 다른 논문이 인용한 문헌을 넣어도 두 주제가 나타나는가</summary>
+     <p id="evSwapNote"></p>
+     <p>발행연도, 1순위 토픽의 세부 분야, 분류된 참고문헌 수 구간이 같은 다른 논문의 참고문헌 목록을 하나씩 대입함. 구간은 10–19편, 20–29편, 30–49편, 50–79편, 80편 이상임. 논문별로 가능한 모든 대입 결과의 평균을 구해 합산함.</p>
+     <p>이 검사는 두 근거의 대응 여부만 비교함. 인접성을 걸러내고 인용 제목을 대조하기 전의 수치임. 자동 토픽 분류와 인용 기록이 연관되므로 실제 융복합 여부의 정확도를 나타내지는 않음.</p>
+   </details>
+   <details id="evOld"><summary>3,944편의 판정 변화와 오류 점검</summary>
+    <div id="evOldTable" class="scroll" tabindex="0"></div>
+    <ul class="items">
+     <li>두 조합을 검토한 논문이 363편임. 텍스트와 참고문헌에서 서로 다른 쌍이 지지된 4편은 양쪽 일치에서 제외함.</li>
+     <li>자동 판정값을 가리고 30편의 제목·초록과 인용 문헌 제목을 두 AI 검토자가 별도로 읽음. 23편에서 의견이 일치함. 채취 장소에 관한 표현이 연구 대상으로 분류되거나 실제 사용 기법과 토픽명이 어긋난 사례가 있음.</li>
+     <li>30편은 오류 유형을 찾기 위해 판정별로 나누어 뽑은 사례임. 전체 편수 계산에는 이 판정을 사용하지 않음. 전문가의 독립적인 검증과 원문 검토가 남아 있음.</li>
+    </ul>
+   </details>
+   <details id="evRules"><summary>논문 한 편을 판정하는 방법</summary>
+    <ol class="items">
+     <li><b>토픽별 기준 문헌.</b> 한 토픽만 0.10 이상이고 제목과 학술지를 확인한 논문이 30편 이상인 2,342개 토픽을 비교함. 이 중 초록이 50단어 이상인 421,181편에서 토픽별 어휘 분포를 구성함. 판정 대상과 기준 문헌은 겹치지 않음.</li>
+     <li><b>제목과 초록.</b> 제목에 두 배의 가중치를 주고 초록과 합쳐 각 토픽과의 코사인 유사도를 산출함. 두 토픽 모두 상위 117위 이내이면서 초록에 각 토픽을 구분하는 단어의 어간이 두 개 이상씩 있어야 함. 해당 토픽의 어휘 가중치가 상대의 두 배 이상일 때 구분되는 어간으로 셈.</li>
+     <li><b>참고문헌.</b> 고유 인용 문헌 중 10편 이상, 목록의 절반 이상에 OpenAlex 세부 분야가 있어야 함. 두 토픽에 대응하는 세부 분야의 논문이 각각 2편 이상이며 분류된 참고문헌의 5% 이상인지 확인함.</li>
+     <li><b>인용한 논문의 제목.</b> 양쪽 각각에서 해당 토픽이 실제 대표 토픽이고 제목 어휘도 상대보다 두 배 이상 강하게 일치하는 인용 문헌이 한 편 이상 있어야 함.</li>
+     <li><b>인접성.</b> 두 토픽이 서로의 초록 어휘 유사도 상위 5% 이내면 보류함. 제목과 학술지 구성 모두 상위 5% 밖이면 핵심 후보임. 한 지표만 상위 5%에 들고 가장 가까운 1%에는 들지 않으면 확장 후보로 구분함. 한쪽에서만 가까워도 가까운 쪽 순위를 적용함.</li>
+    </ol>
+    <p id="evSources"></p>
+    <p>전 기간 자료로 만든 기준임. 자동 주제 분류와 인용은 서로 관련돼 있어 두 근거를 독립적인 검증으로 취급하기 어려움. 분류가 유사한 분야, 새로 생긴 주제, 참고문헌이 짧은 논문은 과소 관측될 수 있음.</p>
+    <a href="https://github.com/Gahyoun/korea-interdisciplinary-atlas/tree/main/analysis/evidence" target="_blank" rel="noopener">산식과 집계 코드 ↗</a>
+   </details>
+   <details id="evThreshold"><summary>판정 기준을 바꿀 때 남는 편수</summary>
+    <div class="scroll" id="evCompare" tabindex="0"></div>
+    <p>기준 하나만 바꾼 뒤 26,710편을 다시 집계함. 분석자가 정한 경계에 따른 차이임. 표본오차에 따른 신뢰구간으로 해석하기 어려움.</p>
+    <a href="analysis/evidence/sensitivity.csv" download>조건별 CSV</a>
+   </details>
+   <details id="evPairs"><summary>재판정 후 세부 토픽 조합 찾기</summary>
+    <p id="evPairNote"></p><div class="scroll" id="evFrequency" tabindex="0"></div>
+    <label>영문 세부 토픽명 또는 OpenAlex 토픽 ID　<input id="evSearch" type="search" placeholder="예시　nanoparticles"></label>
+    <div id="evPairTable" class="scroll" tabindex="0" aria-live="polite"></div>
+    <a href="analysis/evidence/pairs.csv" download>5편 이상 세부 조합 CSV</a>
+   </details>
+   <div class="row">
+    <div class="name"><h3>두 소속이 겹치는 논문</h3><p>재판정 후 기관 비교</p></div>
+    <ul class="items"><li id="evOmitNote"></li><li id="evDirection"></li></ul>
+   </div>
+   <div class="scroll" id="evOmitTable" tabindex="0"></div>
+   <label class="choice"><input type="checkbox" id="evOmit">첫 그림과 연도별 비교에서 두 소속이 겹치는 논문을 양쪽에서 제외</label>
+   <details id="evNewTrend"><summary>선택한 저자·색인 조건의 연도별 대학과 연구소 비교</summary>
+    <p id="evTrendHelp"></p>
+    <div class="scroll" id="evTrendTable" tabindex="0"></div>
+    <button class="btn" id="evExport">연도별 비교표 저장</button>
+   </details>
+   <p class="evFoot">아래 기관·연구비 분석은 비교를 위해 보존한 이전 제목 판정 기준임. 새 판정의 기관별 수치는 위 연도별 비교표에서 확인할 수 있음.</p>
+  </section>
   <section id="findings" class="chapter">
-   <p class="tag">주요 결과 · 전체 기간 고정</p>
-   <h2>융복합성 재분류와 소속 계열별 연구비</h2>
+   <p class="tag">이전 분석 · 제목 기준 · 전체 기간 고정</p>
+   <h2>제목으로 선별한 830편과 소속 계열별 연구비</h2>
    <div class="brief-tables">
     <div id="ruleBrief"><h3>1. 융복합성 재분류</h3>
      <p>2010–2025년 국내 소속 주저자 논문 875,085편에서 단계별로 남은 편수임.</p>
@@ -116,7 +205,7 @@
    </div>
   </section>
   <section id="overview" class="chapter">
-   <p class="tag">01 · 관측 범위</p>
+   <p class="tag">01 · 관측 범위 · 이전 제목 기준</p>
    <h2>연구 질문과 자료</h2>
    <div class="row">
     <div class="name"><h3>무엇이 결합했는가</h3><p>분류와 빈도</p></div>
@@ -182,7 +271,7 @@
   </section>
 
   <section id="orgs" class="chapter">
-   <p class="tag">02 · 비교</p>
+   <p class="tag">02 · 비교 · 이전 제목 기준</p>
    <h2>대학과 연구소의 비교</h2>
    <div class="row">
     <div class="name"><h3>편수와 비중</h3><p>선택한 조건의 합계</p></div>
@@ -270,8 +359,8 @@
   </section>
 
   <section id="flows" class="chapter">
-   <p class="tag">03 · 비교</p>
-   <h2>한 논문에 함께 나타난 세부 토픽</h2>
+   <p class="tag">03 · 비교 · 이전 제목 기준</p>
+   <h2>한 논문에 함께 나타난 세부 토픽</h2><p><a href="#evPairs">초록·참고문헌으로 재판정한 조합 보기 ↑</a></p>
    <div id="topicView"></div>
    <div class="row">
     <div class="name"><h3>조합을 읽는 기준</h3></div>
@@ -284,7 +373,7 @@
   </section>
 
   <section id="topics" class="chapter">
-   <p class="tag">04 · 비교</p>
+   <p class="tag">04 · 비교 · 이전 제목 기준</p>
    <h2>토픽별 주저자의 소속</h2>
    <div class="row">
     <div class="name"><h3>주저자와 기관</h3><p>OpenAlex 고유 ID 기준</p></div>
@@ -330,7 +419,7 @@
   <!-- /disciplines -->
 
   <section id="annual" class="chapter">
-   <p class="tag">06 · 자료와 한계</p>
+   <p class="tag">06 · 자료와 한계 · 이전 제목 기준</p>
    <h2>연도별 관측 범위</h2>
    <div class="row">
     <div class="name"><h3>처음과 마지막 해</h3><p>2010년 · 2025년</p></div>
@@ -346,7 +435,7 @@
   </section>
 
   <section id="method" class="chapter">
-   <p class="tag">07 · 자료와 한계</p>
+   <p class="tag">07 · 자료와 한계 · 이전 제목 기준</p>
    <h2>분류 기준과 한계</h2>
    <p id="scope" class="lead"></p>
    <p class="go"><a href="methods.html" class="jump">별도 재구성 자료의 분석 방법 →</a></p>
@@ -397,7 +486,7 @@
    <h2>조건 변경과 내려받기</h2>
    <details id="controls">
     <summary>분석 조건 변경</summary>
-    <p class="fine">본문의 집계와 그림 2에 선택 조건을 적용함. 그림 1은 선택한 색인과 주저자 조건으로 16개 연도 전체를 비교함.</p>
+    <p class="fine">첫 화면과 기관 비교, 그림 2에 선택 조건을 적용함. 연도별 그림은 선택한 색인과 주저자 조건으로 16개 연도 전체를 비교함. 재분석의 단계별 판정표와 세부 조합은 전체 기간 고정임.</p>
     <form id="filters">
      <label>발행 연도<select id="year"></select></label>
      <label>학술지 색인<select id="index"><option value="0">SCIE + SSCI</option><option value="1">SCIE</option><option value="2">SSCI</option></select></label>

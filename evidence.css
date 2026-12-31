@@ -1,0 +1,23 @@
+#evidence .evFigure{padding-bottom:1.4rem}
+.evMode{display:block;font-size:1.35rem;color:var(--soft);margin:.6rem 0 1.6rem}
+.evMode select,#evUnit{font-size:1.38rem;min-height:3.6rem;padding:.6rem 2.8rem .6rem 1rem}
+#evBars{padding:.2rem 0 1.4rem}
+.evBar{margin:1.8rem 0 0;font-variant-numeric:tabular-nums}
+.evRail{margin:.6rem 0;display:flex;width:100%;height:1.9rem;background:var(--pale)}
+.evRail i{display:block}
+.evKey{display:flex;flex-wrap:wrap;gap:.2rem 1.6rem;font-size:1.32rem;color:var(--soft)}
+.evKey i{display:inline-block;width:1rem;height:1rem;margin-right:.5rem}
+.ev0{background:#3755d5}.ev1{background:#9960d5}.ev2{background:#bbc6db}.ev3{background:repeating-linear-gradient(135deg,#e8edf6 0 4px,#929eb4 4px 5px)}
+#evidence details{margin-top:1rem}
+#evidence .row{margin-top:1.6rem}
+#evidence .plothead label{color:var(--soft);font-size:1.4rem}
+#evidence th,#evidence td{white-space:nowrap}
+#evPairTable{max-height:46rem}
+#evPairTable tbody tr>*:nth-child(-n+2){white-space:normal;text-align:left;width:45%;min-width:14rem;overflow-wrap:anywhere}
+#evPairTable a{font-weight:400;color:var(--title)}
+#evPairTable a:hover{color:var(--link)}
+#evPairTable thead th{position:sticky;top:0;background:var(--paper)}
+#evSearch{max-width:100%}
+#evidence ol>li::marker{font-weight:700;color:var(--link)}
+.evFoot{font-size:1.4rem;color:var(--soft);border-left:2px solid var(--border);padding-left:1rem;margin:2rem 0 0}
+@media(max-width:600px){.evKey{font-size:1.25rem;gap:.2rem 1rem}#evidence .plothead{align-items:start;flex-direction:column}#evidence summary{word-break:keep-all}#evPairTable tbody tr>*:nth-child(-n+2){min-width:10rem}}

@@ -54,7 +54,7 @@ function reading(){
  $('definition').innerHTML='<li>'+date+' 발행 영문 논문 중 '+who+'의 국내 소속이 확인되고, 해당 연도 '+edition+' 저널 목록과 일치한 <strong>'+fmt(x.n)+'편</strong>을 분석함.<ul><li>상위 세 토픽에서 점수가 각각 0.10 이상이고 세부 판정까지 통과한 쌍이 있는 <strong>'+fmt(x.m)+'편('+share(x.m,x.n)+')</strong>을 융복합 후보로 분류함.</li><li>저널 단위로 대조한 결과임. 연도에 따라 일부 목록만 확보됨. <a href="#annual">관측 범위 확인</a></li></ul></li>';
  compare();
  const {u,r,gap}=measures(x);
- $('summary').innerHTML='<li>전체 '+fmt(x.n)+'편 중 세부 검토를 통과한 융복합 후보는 <b>'+fmt(x.m)+'편('+share(x.m,x.n)+')</b>임.</li><li>대학 '+fmt(u.m)+'편('+share(u.m,u.n)+'), 독립 연구소 '+fmt(r.m)+'편('+share(r.m,r.n)+')임. '+delta(gap)+'</li>';
+ showEvidence();
  $('meaning').textContent=(Math.abs(gap)<.0005?'두 유형의 비중 차이가 0.0005%p 미만임.':(gap>0?'독립 연구소':'대학')+'에서 후보 비중이 더 높음.')+' 반올림 전 비율로 차이를 구함. 사례가 적으면 논문 한 편으로도 차이가 달라질 수 있음.';
  renderMath(x);
  const t=x.topics[0],top=t?D.topics[t[0]]:'';
@@ -64,10 +64,10 @@ function reading(){
  $('timeNote').textContent='두 색인과 두 주저자 조건을 통합하면 2010년 분석 대상 '+fmt(y0.indexed)+'편 중 '+fmt(y0.mixed)+'편('+pct(y0.mixed,y0.indexed)+'), 2025년 '+fmt(y1.indexed)+'편 중 '+fmt(y1.mixed)+'편('+pct(y1.mixed,y1.indexed)+')이 후보임. 관측 범위가 달라 실제 연구 활동의 증가율로 해석하기 어려움.';
 }
 
-// The opening figure repeats one panel of figure 1 at a glance.
+// The opening figure uses the revised classification. The previous series remains below.
 function drawHero(){
  const width=$('heroPlot').clientWidth;
- if(width)$('heroPlot').replaceChildren(Figures.timeline(historyRows(),width,$('heroMetric').value).svg);
+ if(width)$('heroPlot').replaceChildren(Figures.timeline(evidenceYears(),width,$('heroMetric').value).svg);
 }
 function drawTrend(){
  drawHero();
@@ -174,7 +174,11 @@ function saveNote(){
  link.search=location.search;
  const notes=[
   '# 대학과 연구소의 융복합 연구','',scope(),'',
-  '## 기관별 비교','',list('intro'),'',
+  '## 초록과 인용 문헌으로 재판정','',list('summary'),'', $('evLead').textContent,'', $('evTrendHelp').textContent,'',mdTable('evTrendTable'),'','전체 범위의 단계별 판정','',mdTable('evCross'),'',
+  $('evCoverage').textContent,'',$('evSteps').textContent,'',mdTable('evAnnual'),'',
+  $('evOmitNote').textContent,'',mdTable('evOmitTable'),'',$('evDirection').textContent,'',
+  '### 재판정 조건별 후보 수','',mdTable('evCompare'),'',
+  '## 이전 제목 기준 · 기관별 비교','',list('intro'),'',
   mdTable('focusTable'),'', $('comparison').textContent,'',
   '## 수식과 해석','',
   '논문 i의 상위 세 토픽 중 점수 0.10 이상인 토픽 집합을 Fᵢ로 둠. 분야군 구분, 토픽별 기준 논문 30편, 제목 및 학술지 유사도 상위 5% 제외, AI 제목 검토를 통과한 세부 토픽 쌍의 집합을 E로 둠. 관측이 모호한 쌍은 보류함. 후보는 한 편당 한 번만 셈. [분류표](https://gahyoun.github.io/korea-interdisciplinary-atlas/funding.html#rule)','',
@@ -226,7 +230,7 @@ $('q').oninput=$('field').onchange=()=>{pg=0;directory()};
 window.addEventListener('restyle',drawTrend);
 function params(){
  const url=new URL(location.href);
- for(const [name,val] of [['view',k],['omit',$('omit').checked?'1':''],['metric',$('metric').value==='both'?'':$('metric').value],['pairs','']]){
+ for(const [name,val] of [['view',k],['omit',$('omit').checked?'1':''],['metric',$('metric').value==='both'?'':$('metric').value],['review',$('evMode').value==='core'?'core':''],['pairs','']]){
   if(val)url.searchParams.set(name,val);else url.searchParams.delete(name)
  }
  history.replaceState(null,'',url);
@@ -235,6 +239,7 @@ function restoreFilters(){
  const saved=new URLSearchParams(location.search),code=Number(saved.get('view'));
  const init=Number.isInteger(code)&&D.groups[code]?code:0;
  $('year').value=Math.floor(init/100);$('index').value=Math.floor(init%100/10);$('role').value=init%10;
+ $('evMode').value=saved.get('review')==='core'?'core':'all';
  $('omit').checked=saved.get('omit')==='1';
  $('metric').value=['count','share'].includes(saved.get('metric'))?saved.get('metric'):'both';
  update();
@@ -245,10 +250,10 @@ $('metric').onchange=()=>{drawTrend();params()};
 $('heroMetric').onchange=drawHero;
 $('apply').onclick=()=>document.querySelector('a[href="#orgs"]').click();
 $('filters').onreset=()=>{
- $('omit').checked=false;$('metric').value='both';
+ $('omit').checked=false;$('metric').value='both';$('evMode').value='all';
  setTimeout(update);
 };
-annual();restoreFilters();
+initEvidence();annual();restoreFilters();
 new ResizeObserver(()=>{drawTrend();syncToc()}).observe($('plot'));
 new ResizeObserver(drawHero).observe($('heroPlot'));
 if(location.hash)visit(location.hash);
