@@ -4,7 +4,7 @@ const Figures = (() => {
  const ns='http://www.w3.org/2000/svg';
  const ink='#18233b',muted='#59657b',rule='#e5e8ef',uni='#4361ee',lab='#f15bb5',link='#2948c2',pale='#b9c6fb';
  const number=n=>n.toLocaleString('ko-KR');
- const rate=r=>r.toFixed(2)+'%';
+ const rate=r=>r.toFixed(3)+'%';
  function paper(w,h,title,description){
   const root=document.createElementNS(ns,'svg');
   root.setAttribute('viewBox',[0,0,w,h].join(' '));
@@ -31,7 +31,7 @@ const Figures = (() => {
  }
  function tickStep(extent){
   const q=extent/4.9;
-  return [.25,.5,1,2,2.5,3,4,5,10,15,20,25,50,100,200,250,500,1000,2000,2500,5000,10000].find(n=>n>=q);
+  return [.001,.002,.005,.01,.02,.025,.05,.1,.2,.25,.5,1,2,2.5,3,4,5,10,15,20,25,50,100,200,250,500,1000,2000,2500,5000,10000].find(n=>n>=q);
  }
  function timeline(series,width,mode='both',printInfo=null){
   const w=Math.max(276,Math.round(width)),narrow=w<510;
@@ -52,7 +52,7 @@ const Figures = (() => {
    const y=offset+j*ph,top=y+42,bottom=y+ph-42;
    const data=series.flatMap(d=>[value(d.u),value(d.r)]);
    const floor=count?0:Math.min(...data);
-   const inc=tickStep(Math.max(...data)-floor);
+   const inc=Math.max(count?1:.001,tickStep(Math.max(...data)-floor));
    const low=Math.max(0,Math.floor((floor-.08*inc)/inc)*inc);
    const high=Math.ceil((Math.max(...data)+.05*inc)/inc)*inc;
    const Y=v=>bottom-(bottom-top)*(v-low)/(high-low);
@@ -62,7 +62,7 @@ const Figures = (() => {
     add('circle',{cx:w-pad-93,cy:y+12,r:3.4,fill:uni});text(w-pad-86,y+16,'대학',11.5,ink,'start',700);
     add('rect',{x:w-pad-50,y:y+9,width:6,height:6,fill:lab,transform:'rotate(45 '+(w-pad-47)+' '+(y+12)+')'});text(w-pad-40,y+16,'연구소',11.5,ink,'start',700);
    }
-   for(let v=low;v<=high;v+=inc){
+   for(let v=low;v<=high+1e-10;v+=inc){
     line(x0,Y(v),x1,Y(v),v===low?'#b4bdce':rule,.85);
     text(x0-8,Y(v)+4,number(v),fs,muted,'end');
    }

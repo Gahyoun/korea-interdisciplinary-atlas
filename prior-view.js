@@ -2,7 +2,7 @@
 (() => {
   const root = document.getElementById('priorView');
   const data = window.pairPrior;
-  const initial = 'T11190,T12264';
+  const initial = 'T10014,T10079';
   if (!root || !data?.[initial]) return;
 
   const count = value => value > 0 && value < .005 ? value.toFixed(4) : value.toLocaleString('ko-KR',{maximumFractionDigits:2});
@@ -16,11 +16,11 @@
       <div class="name"><h3>세부 토픽의 상대적 희소성</h3><p>2025년 직전 3년</p></div>
       <ul class="items">
         <li><b>${data[initial].names.join(' × ')}</b> 조합은 2022–2024년에 ${count(mO)}편에서 관측됨. 각 토픽의 출현 빈도로 추정한 기대치는 ${count(mE)}편임.</li>
-        <li>두 토픽은 이미 기대보다 자주 함께 등장해 <b>상대적 희소성이 낮음</b> (S = ${sign(mS)}). 서로 다른 분야를 잇는 조합도 반복해서 등장할 수 있음.</li>
+        <li>서로 다른 연구 주제이지만 이 기간에는 기대보다 자주 함께 등장해 <b>상대적 희소성이 낮음</b> (S = ${sign(mS)}). 희소성은 후보 판정에 사용하지 않음.</li>
       </ul>
     </div>
     <details id="priorDetails">
-      <summary>세부 토픽 10쌍의 이전 3년 기록 비교</summary>
+      <summary>세부 토픽 8쌍의 이전 3년 기록 비교</summary>
       <div class="prior-choices">
         <label>세부 토픽 쌍<select id="priorPair"></select></label>
         <label>관측 시점<select id="priorYear"></select></label>
@@ -35,7 +35,7 @@
         <figcaption>가로축은 관측 시점임. 막대를 선택하면 해당 연도를 제외한 직전 3년의 합계를 확인할 수 있음. 0보다 높으면 기대보다 드물고, 낮으면 기대보다 흔한 조합임.</figcaption>
       </figure>
       <ul class="items fine">
-        <li>1·2순위 토픽의 점수가 각각 0.10 이상이고 소속 분야가 다른 전국 논문 109,135편을 기준으로 삼음. 해당 표본에서 2010–2025년 관측 편수가 많은 비인접 조합 10쌍을 예시로 뽑음. 따라서 드문 조합을 대표하지 않음.</li>
+        <li>1·2순위 토픽의 점수가 각각 0.10 이상이고 소속 분야가 다른 전국 논문 109,135편을 기준으로 삼음. 새로 채택한 쌍 중 전체 기간 대표 조합으로 5편 이상이며 1·2순위에서도 5편 이상인 8쌍만 비교함. 예시 선정에 전체 기간이 사용돼 과거 시점의 예측으로 해석하기 어려움.</li>
         <li>1·2순위에 동시에 나타난 경우만 집계함. 3순위까지 확인하는 본문 조합표와 편수가 다를 수 있음. 본문 필터는 적용하지 않음.</li>
         <li>각 순위에서 토픽별 출현 편수를 유지하고 같은 분야에 속하는 쌍은 제외한 채 두 토픽이 독립적으로 연결될 때의 기대 편수를 계산함. 두 방향을 합산한 관측 편수 O와 기대 편수 E에 각각 5를 더해 작은 값의 변동을 완화함.</li>
         <li>상대적 희소성 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><msub><mi>log</mi><mn>2</mn></msub><mo>(</mo><mfrac><mrow><mi>E</mi><mo>+</mo><mn>5</mn></mrow><mrow><mi>O</mi><mo>+</mo><mn>5</mn></mrow></mfrac><mo>)</mo></mrow><annotation encoding="application/x-tex">S=\\log_2((E+5)/(O+5))</annotation></semantics></math>는 관측과 기대의 비율을 나타냄. 발생 확률만으로 구하는 표준 정보량 <math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><msub><mi>log</mi><mn>2</mn></msub><mi>p</mi></mrow><annotation encoding="application/x-tex">-\\log_2 p</annotation></semantics></math>와 구별함. 점수만으로 학문 간 거리나 연구의 질을 판단하기 어려움.</li>

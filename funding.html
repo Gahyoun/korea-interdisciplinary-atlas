@@ -6,14 +6,14 @@
   <meta name="theme-color" content="#f7f8fb">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>융복합성과 연구비 | 융복합 연구지도</title>
-  <meta name="description" content="비인접 분야가 결합한 논문에 연결된 NTIS 연차과제의 정부연구비를 주저자 소속 계열별로 비교함.">
+  <meta name="description" content="세부 토픽 검토를 통과한 융복합 후보 논문에 연결된 NTIS 연차과제의 정부연구비를 주저자 소속 계열별로 비교함.">
   <link rel="stylesheet" href="style.css?v=study4">
   <link rel="stylesheet" href="funding-charts.css">
   <link rel="stylesheet" href="funding.css">
   <script src="nav.js?v=note2" defer></script>
-  <script src="analysis/funding/summary.js" defer></script>
+  <script src="analysis/funding/summary.js?v=topic-check" defer></script>
   <script src="funding-charts.js" defer></script>
-  <script src="funding.js" defer></script>
+  <script src="funding.js?v=topic-check" defer></script>
   <script src="lock.js?v=study4" defer></script>
 </head>
 <body>
@@ -32,7 +32,7 @@
   <div><b class="cat">이 노트의 목차</b>
    <a href="#distribution"><small>01</small><span>계열별 연구비 분포</span></a>
    <a href="#links"><small>02</small><span>논문과 과제의 연결</span></a>
-   <a href="#rule"><small>03</small><span>분야 쌍 판정 기준</span></a>
+   <a href="#rule"><small>03</small><span>분야와 세부 토픽 판정</span></a>
    <a href="#methods"><small>04</small><span>자료와 해석</span></a>
   </div>
   <p id="noHits" hidden>검색 결과 없음</p>
@@ -52,13 +52,14 @@
  <article id="page">
   <header class="opening">
    <p class="tag">연구 노트 10　·　2016–2023년 발행 논문</p>
-   <h1>융복합 연구의 <em>연구비</em>는 얼마나 다른가?</h1>
-   <p class="standfirst">공학에서 융복합 논문에 연결된 연차과제의 정부연구비 중앙값은 <b>1억 8,600만 원</b>임. 단일 분야와 비교하면 6,600만 원, 인접 분야와 비교하면 약 885만 원 더 큼.</p>
+   <h1>세부 토픽 검토 후의 <em>연구비 비교</em></h1>
+   <p class="standfirst" id="mainResult">세부 토픽 검토 전후에 같은 소속 계열의 논문과 연결된 NTIS 연차과제를 비교함.</p>
    <ul class="items">
-    <li><b>융복합성</b>은 한 논문에서 서로 인접하지 않은 두 분야 이상이 결합한 것으로 정의함. 융합과 복합은 한 범주로 묶음.
-     <ul><li>물리·반도체만 다룬 경우는 제외함. 물리와 의학의 결합은 포함함. <a href="#rule">분야 쌍 판정 기준 ↓</a></li></ul>
+    <li>‘나노입자 약물 전달’과 ‘첨단 약물 전달 시스템’은 같은 연구 대상에 속함. 두 토픽이 다른 분야 코드에 속해도 이 조합은 제외함. <a href="#rule">판정 기준 ↓</a></li>
+    <li>논문 한 편에 세부 토픽 검토를 통과한 다른 쌍이 있으면 융복합 후보로 한 번만 셈.
+     <ul><li>세부 검토에서 빠진 논문은 인접 분야 비교군에도 더하지 않음. 비교군을 고정해 어떤 논문과 과제가 남는지 살펴봄.</li></ul>
     </li>
-    <li>주저자의 소속으로 계열을 나누고, NTIS에 해당 논문을 성과로 등록한 과제의 연간 정부연구비를 비교함.</li>
+    <li>연구비는 논문을 성과로 등록한 과제의 연간 정부지원액임. 주저자의 소속 계열별로 집계함. PI 개인별 수령액은 확인되지 않음.</li>
    </ul>
   </header>
   <section id="distribution" class="chapter">
@@ -66,10 +67,10 @@
    <h2>같은 계열 안에서 비교하면</h2>
    <div class="scenario"><label for="scenario">분석 조건</label>
     <select id="scenario">
-     <option value="basic">기본 · 비인접 분야의 결합</option>
-     <option value="rare">비인접 중 드문 조합만</option>
-     <option value="strict">토픽 점수 0.20 이상</option>
-     <option value="loose">양수인 토픽 전체</option>
+     <option value="basic">기본 · 세부 토픽 검토 후</option>
+     <option value="field_only">검토 전 · 분야 기준만 적용</option>
+     <option value="rare">검토 후 · 드문 분야 쌍만</option>
+     <option value="strict">검토 후 · 토픽 점수 0.20 이상</option>
      <option value="school">같은 해 대학·학과가 확인된 경우</option>
      <option value="topic">논문 1순위 토픽으로 계열 구분</option>
      <option value="late">2019–2023년 발행 논문</option>
@@ -81,10 +82,15 @@
    <div id="plot"></div>
    <p id="contrast" aria-live="polite"></p>
    <noscript>그림을 보려면 자바스크립트가 필요함. <a href="analysis/funding/summary.csv">연구비 집계표 내려받기</a></noscript>
+   <details><summary>세부 토픽 검토 전후 비교</summary>
+    <p>소속 계열을 확인한 논문에 두 기준을 차례로 적용함. 금액은 중복을 제거한 연차과제의 정부연구비 중앙값임. 위의 조건을 바꿔도 이 표의 기준은 고정됨.</p>
+    <div class="scroll" id="reviewDiff" role="region" aria-label="세부 토픽 검토 전후 비교" tabindex="0"></div>
+    <p class="fine">세부 검토에서 빠진 논문이 있더라도 같은 연차과제가 다른 통과 논문에 연결되면 그 과제는 남음. 한 집단의 전후 차이에는 과제 구성 변화가 반영됨. 대시는 연차과제 10건 미만을 뜻함.</p>
+   </details>
    <details><summary>과제연도별로도 차이가 유지되는가?</summary>
     <ul class="items">
      <li>기본 조건에서 융복합과 인접 양쪽에 금액이 확인된 연차과제가 각각 10건 이상인 해만 비교함.</li>
-     <li>공학에서 융복합 쪽 중앙값이 더 높았던 해는 9개 연도 중 5개임. 의학·보건은 9개 중 3개, 자연과학은 8개 중 4개, 인문사회는 2개 중 1개임.</li>
+     <li id="annualNote"></li>
      <li>2014·2015년 과제는 2016년 이전 발행 논문이, 2022·2023년 과제는 2023년 이후 발행 논문이 빠짐.</li>
     </ul>
     <div class="scroll" id="annualDiff" role="region" aria-label="연차별 중앙값 차이" tabindex="0"></div>
@@ -101,32 +107,38 @@
    <div class="row">
     <div class="name"><h3>기본 조건의 관측 범위</h3><p>2016–2023년</p></div>
     <ul class="items">
-     <li>융복합 논문 10,607편 중 성과등록 5,260편, 이 중 금액까지 확인된 논문 3,467편임. 등록 뒤에도 금액을 확인하지 못한 논문은 1,793편임.</li>
-     <li>금액 확인율은 공학 42.1%, 인문사회 7.5%임. 인문사회는 798편 중 60편에 연결된 연차과제 64건만 관측됨.
-      <ul><li>논문의 성과등록 관행, DOI 연결 및 과제 금액 수록 범위에 따라 달라짐. 미연결 논문을 무지원으로 처리할 수 없음.</li></ul></li>
+     <li id="observed"></li>
+     <li id="coverageNote"></li>
+     <li>논문의 성과등록 관행, DOI 연결 및 과제 금액 수록 범위에 따라 확인율이 달라짐. 미연결 논문을 무지원으로 처리할 수 없음.</li>
     </ul>
    </div>
    <div class="row"><div class="name"><h3>집계 단위</h3><p>과제번호와 연구연도</p></div>
     <ul class="items">
      <li>같은 과제가 같은 해 논문 여러 편을 등록해도 한 집단 안에서는 한 번만 셈. 연도가 바뀌면 별도 연차로 셈.</li>
-     <li>기본 조건의 융복합 연차과제는 중복 제거 후 4,352건임. 이 중 106건이 두 계열 이상에 걸쳐 있으므로 계열별 건수를 합산하면 중복됨.</li>
-     <li>여러 계열 또는 결합 유형에 걸친 과제를 모두 제외하면 공학 융복합의 중앙값은 1.86억 원에서 1.00억 원으로 낮아짐. 남는 과제도 1,981건에서 439건으로 줄어듦.</li>
+     <li id="grantNote"></li>
+     <li id="exclusiveNote"></li>
     </ul>
    </div>
   </section>
   <section id="rule" class="chapter">
    <p class="tag">03 · 융복합성의 정의</p>
-   <h2>물리와 반도체가 만나면 왜 제외하는가?</h2>
-   <p class="standfirst">반도체 연구에는 물리·재료·전자공학이 함께 등장할 수 있음. 이 분야들은 같은 이공 분야군에 속하므로 이 조합만으로는 융복합으로 분류하지 않음.</p>
+   <h2>분야가 달라도 같은 문제를 다룬 경우</h2>
+   <p class="standfirst">분야 코드로 1차 후보를 찾은 뒤 세부 토픽을 비교함. 단일 토픽 논문의 제목과 학술지를 이용해 두 연구 영역이 얼마나 가까운지 점검함.</p>
+   <ul class="items">
+    <li>기준 논문이 한쪽이라도 30편 미만이면 판정을 보류함. 제목 또는 학술지 유사도가 어느 한쪽 토픽에서 상위 5%에 들면 인접한 쌍으로 보고 제외함.</li>
+    <li>남은 쌍은 AI가 토픽명과 논문 제목을 대조해 같은 주제의 하위 유형이나 통상적인 응용을 제외함. 서로 다른 분야가 만났다는 근거가 부족해도 보류함.
+     <ul><li>문헌이 적거나 학제 간 교류가 활발해진 분야가 빠질 수 있음. 원문에 근거한 전문가 판정과 차이가 있을 수 있음. <a href="index.html#flows">세부 토픽 조합 보기 →</a></li></ul></li>
+   </ul>
    <div class="row"><div class="name"><h3>반도체 사례 검산</h3><p>2010–2025년 · <a download href="analysis/funding/case.csv">집계표</a></p></div>
     <ul class="items">
      <li>물리·천문학 토픽과 이름에 ‘semiconductor’가 포함된 별도 토픽이 각각 0.10 이상인 논문은 573편임.</li>
      <li>이공 분야군에만 속한 <b>565편은 제외함.</b> 한 분야만 관측된 논문은 97편, 인접한 여러 분야가 관측된 논문은 468편임.</li>
-     <li>다른 분야군까지 관측된 8편은 물리와 의학 또는 신경과학의 결합으로 포함함.
+     <li><span>다른 분야군까지 관측된 8편 중 7편은 세부 검토에서 제외함. 다른 쌍이 남은 1편만 최종 후보임.</span>
       <ul><li>반도체는 토픽명으로 확인함. 반도체 연구 전체를 조사한 편수로 해석할 수 없음.</li></ul></li>
     </ul>
    </div>
-   <h3>두 분야의 판정 근거</h3>
+   <h3>1차 검토 · 분야 코드</h3>
+   <p class="fine">아래 선택기는 분야 코드만 대조함. 두 분야가 1차 기준을 통과한 뒤에도 세부 토픽 조합에 따라 최종 결과가 달라짐.</p>
    <div class="pairpicker">
     <label>첫 분야<select id="fieldA"></select></label><span aria-hidden="true">×</span>
     <label>둘째 분야<select id="fieldB"></select></label>
@@ -137,7 +149,7 @@
     <ul class="items">
      <li>분야군을 <b>이공, 생명·의학, 인문사회</b>로 묶음. 두 분야가 같은 군에 속하면 인접한 것으로 처리함.</li>
      <li>서로 다른 군에 속하더라도 심리학과 신경과학처럼 가까운 11개 쌍을 추가로 제외함. 총 325개 쌍 중 105개는 같은 군, 11개는 인접 예외, 209개는 비인접임.</li>
-     <li>이 구분은 연구자가 정한 보수적 기준임. 이공 내부의 먼 결합도 빠질 수 있고, 의공학처럼 이미 정착한 결합도 포함될 수 있음.</li>
+     <li>이 구분은 분석을 위해 정한 기준임. 이공 안에서 거리가 먼 두 토픽도 이 단계에서 빠질 수 있음.</li>
     </ul>
    </div>
    <details><summary>26개 분야와 인접 예외 11쌍</summary>
@@ -145,32 +157,33 @@
     <p><b>서로 다른 분야군 중 제외한 조합</b></p><ul class="items" id="bridges"></ul>
    </details>
    <details><summary>논문 한 편의 판정식과 드문 조합의 계산</summary>
-    <p>논문 i에서 OpenAlex 상위 세 토픽 중 점수가 0.10 이상인 고유 분야를 모은 집합을 Fᵢ로 둠. E는 비인접 분야 쌍의 집합임.</p>
+    <p>논문 i에서 OpenAlex 상위 세 토픽 중 점수가 0.10 이상인 고유 토픽을 모은 집합을 Fᵢ로 둠. E는 1차 분야 기준과 세부 토픽 검토를 모두 통과한 쌍의 집합임.</p>
     <div data-formula="" data-tex="D_i=\mathbf{1}\{\exists\, a,b\in F_i,\ \{a,b\}\in E\}"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>D</mi><mi>i</mi></msub><mo>&#x0003D;</mo><mrow><mn mathvariant="bold">1</mn></mrow><mo stretchy="false">&#x0007B;</mo><mo>&#x02203;</mo><mspace width="0.167em" /><mi>a</mi><mo>&#x0002C;</mo><mi>b</mi><mo>&#x02208;</mo><msub><mi>F</mi><mi>i</mi></msub><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><mo stretchy="false">&#x0007B;</mo><mi>a</mi><mo>&#x0002C;</mo><mi>b</mi><mo stretchy="false">&#x0007D;</mo><mo>&#x02208;</mo><mi>E</mi><mo stretchy="false">&#x0007D;</mo></mrow></math></div>
     <ul class="items">
-     <li>서로 다른 분야 쌍이 E에 하나라도 속하면 융복합 후보로 한 번만 셈. 1·2순위가 가까워도 3순위에 별개 분야가 있으면 포함될 수 있음.</li>
-     <li>분야가 여러 개지만 모두 가까우면 인접, 한 분야만 남으면 단일로 둠. 1순위 점수가 기준 미만이거나 분야를 확인할 수 없으면 미정임.</li>
+     <li>1·2순위, 1·3순위, 2·3순위 조합 중 하나라도 E에 속하면 융복합 후보로 한 번만 셈.</li>
+     <li>여러 분야가 있지만 1차 기준을 통과한 쌍이 없으면 인접, 한 분야만 남으면 단일로 둠. 1차를 통과해도 E에 속하는 쌍이 없으면 세부 검토 제외로 따로 둠. 1순위 점수가 기준 미만이거나 1순위 분야를 확인할 수 없으면 미정임.</li>
     </ul>
     <div data-formula="" data-tex="S_{ab}=\log_2\!\left(\frac{M_{ab}+5}{O_{ab}+5}\right)"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>S</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub><mo>&#x0003D;</mo><msub><mi>log</mi><mn>2</mn></msub><mspace width="negativethinmathspace" /><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mfrac><mrow><msub><mi>M</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub><mo>&#x0002B;</mo><mn>5</mn></mrow><mrow><msub><mi>O</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub><mo>&#x0002B;</mo><mn>5</mn></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mrow></math></div>
     <ul class="items">
-     <li>희소성은 2010–2025년 기존 상위 두 토픽 기준의 분야 결합 109,135편을 기준으로 계산함. O는 방향을 합친 관측 편수, M은 같은 분야 칸을 비우고 1·2순위별 합계를 맞춘 기대 편수임.</li>
-     <li>희소성 점수 S가 1 이상이면 5편씩 더한 관측치가 같은 방식으로 보정한 기대치의 절반 이하임. ‘비인접 중 드문 조합만’ 조건에서 이 추가 요건을 적용함.</li>
+     <li>여기서 a와 b는 두 토픽이 속한 분야를 뜻함. 희소성은 2010–2025년 상위 두 토픽의 분야가 달랐던 109,135편으로 계산함. O는 방향을 합친 관측 편수, M은 같은 분야 칸을 비우고 1·2순위별 합계를 맞춘 기대 편수임.</li>
+     <li>희소성 점수 S가 1 이상이면 5편씩 더한 관측치가 같은 방식으로 보정한 기대치의 절반 이하임. ‘검토 후 · 드문 분야 쌍만’에서는 E에 속하는 쌍 자체가 이 요건을 만족해야 함. 분야별 희소성과 세부 토픽별 희소성은 계산 단위가 다름.</li>
     </ul>
    </details>
    <div class="row"><div class="name"><h3>판정 기준 변경</h3><p>2010–2025년 전체</p></div>
     <ul class="items">
-     <li>875,085편 중 융복합 26,710편(3.05%), 인접 89,832편, 단일 758,370편, 미정 173편임. 융복합 중 드문 조합까지 충족한 논문은 13,952편임.</li>
-     <li>기존 1·2순위 분야가 달랐던 후보 109,135편 중 새 기준도 충족한 논문은 25,339편임. 상위 세 토픽으로 범위를 넓혀 1,371편이 추가됨.</li>
+     <li id="classNote"></li>
+     <li id="rankNote"></li>
     </ul>
    </div>
   </section>
   <section id="methods" class="chapter">
    <p class="tag">04 · 자료와 해석</p>
    <h2>무엇을 비교할 수 있는가?</h2>
+   <p class="lead">공학에서는 검토 전 1.86억 원이던 중앙값이 검토 후 2.45억 원으로 높아짐. 다른 집단에도 연결된 과제를 제외하면 1억 원까지 낮아짐. 어떤 과제가 남는지에 따라 계열 간 차이의 방향도 바뀔 수 있음.</p>
    <div class="row"><div class="name"><h3>계열의 기준</h3><p>주저자의 소속</p></div>
     <ul class="items">
      <li>한국 소속 제1저자를 우선하고, 해당하지 않으면 한국 소속 교신저자를 사용함. 논문 소속과 <a href="https://github.com/Gahyoun/korea-university-department-evolution">대학·학과명 자료</a>를 연결함. 같은 우선순위에서 계열이 충돌하면 미확인으로 남김.</li>
-     <li>2016–2023년 480,523편 중 소속 계열을 추정한 357,040편에서 토픽 미정 43편을 제외함. 전체 융복합 15,028편 중 소속 계열이 없는 4,421편도 비교에서 빠짐.</li>
+     <li id="baseNote"></li>
      <li>의학·보건은 136,285편 중 111,557편을 의약계 단과대학·병원 표기로 분류함. 같은 해 대학·학과만 사용한 조건을 별도로 제공함.</li>
      <li>소속 계열과 논문 1순위 토픽 계열이 일치한 비율은 두 정보를 모두 아는 357,007편 중 74.3%임. 분야 간 거리 판정과 소속 계열 판정은 각각 수행함.</li>
     </ul>
@@ -188,8 +201,9 @@
    </div>
    <div class="sources">
     <a href="analysis/funding/summary.csv" download>조건별 연구비 CSV</a>
-    <a href="analysis/funding/catalog.csv" download>분야 325쌍 CSV</a>
+    <a href="analysis/funding/catalog.csv" download>1차 분야 325쌍 CSV</a>
     <a href="analysis/funding/allYears.csv" download>연도별 분류 CSV</a>
+    <a href="analysis/funding/screening.csv" download>세부 토픽 검토 단계별 CSV</a>
     <a href="https://github.com/Gahyoun/korea-interdisciplinary-atlas/tree/main/analysis/funding">계산 코드와 자료 설명 ↗</a>
    </div>
   </section>

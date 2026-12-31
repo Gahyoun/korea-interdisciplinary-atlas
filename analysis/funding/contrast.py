@@ -20,14 +20,14 @@ q(
 with slots as (select wid,unnest(string_split(ids,'|')) place from lead),
 flags as (select wid,bool_or(sector='U') u,bool_or(sector='R') r from slots join institutions on place=id group by wid)
 select w.yr,w.i as field,c.topic,u,r,coalesce(w.i<>w.j and w.s2>=.1,false) old_rule,
- w.basic='융복합' new_rule,w.strict='융복합' strict_rule
+ w.field_only='융복합' field_rule,w.basic='융복합' new_rule,w.strict='융복합' strict_rule
 from classified w join cohort c using(wid,yr) join flags using(wid)"""
 )
 assert q(
-    "select count(*), countif(u),countif(r),countif(u and r),countif(old_rule),countif(new_rule) from study"
+    "select count(*), countif(u),countif(r),countif(u and r),countif(old_rule),countif(field_rule) from study"
 ).fetchone() == (875085, 796804, 96235, 56018, 109135, 26710)
 rows = []
-for col in ("old_rule", "new_rule", "strict_rule"):
+for col in ("old_rule", "field_rule", "new_rule", "strict_rule"):
     for both in (True, False):
         where = "" if both else "where not (u and r)"
         n, m, a, b = q(

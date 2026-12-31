@@ -34,11 +34,16 @@ def read_frame():
 
 
 def collect(root, source, atlas, distant):
+    with (root / "topic_rules.csv").open(encoding="utf-8-sig") as f:
+        approved = {(r["ta"], r["tb"]) for r in csv.DictReader(f) if r["keep"] == "1"}
+    assert len(approved) == 647 and ("T10063", "T10920") not in approved
     field_id = {name: i for i, name in enumerate(atlas["en"])}
     counts = defaultdict(Counter)
     directions = defaultdict(Counter)
     with duckdb.connect(str(source), read_only=True) as db:
-        db.execute("set threads=1; set memory_limit='650MB'; set max_temp_directory_size='0B'")
+        db.execute(
+            "set threads=1; set memory_limit='650MB'; set max_temp_directory_size='0B'"
+        )
         meta = {
             t: (field_id[name], title)
             for t, name, title in db.execute(
@@ -59,7 +64,7 @@ def collect(root, source, atlas, distant):
         while batch := cur.fetchmany(2000):
             for year, sc, ss, kf, kc, t1, t2, t3, s3 in batch:
                 topics = [t1, t2]
-                if s3 is not None and s3 >= .10:
+                if s3 is not None and s3 >= 0.10:
                     topics.append(t3)
                 # home.py picks 1/2 before 1/3 before 2/3. Never multiply a
                 # paper because a third topic makes more than one pair eligible.
@@ -68,7 +73,7 @@ def collect(root, source, atlas, distant):
                         continue
                     a, b = meta[x][0], meta[y][0]
                     fields = frozenset((a, b))
-                    if fields in distant:
+                    if fields in distant and tuple(sorted((x, y))) in approved:
                         break
                 else:
                     continue
@@ -84,7 +89,7 @@ def collect(root, source, atlas, distant):
 
 def publish(counts, directions, meta, atlas):
     names, groups = {}, {}
-    assert directions.keys() == atlas["groups"].keys()
+    assert directions.keys() <= atlas["groups"].keys()
     for key, expected in atlas["groups"].items():
         assert directions[key] == {(a, b): n for a, b, n in expected["pairs"]}
         ranked = counts[key]
@@ -115,7 +120,9 @@ def publish(counts, directions, meta, atlas):
         "window.topicPairs=" + serialized + ";\n", encoding="utf-8"
     )
     print("Validated filter combinations:", len(groups))
-    print("Named pairs across all filters:", sum(len(g["rows"]) for g in groups.values()))
+    print(
+        "Named pairs across all filters:", sum(len(g["rows"]) for g in groups.values())
+    )
     print("Named topics:", len(names))
 
 

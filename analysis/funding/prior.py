@@ -1,7 +1,7 @@
 """세부 토픽 쌍의 상대적 희소성을 전 기간과 직전 3년 기준으로 계산함.
 
 입력은 topic_pairs.py와 동일함. 순위 1·2에서 서로 다른 분야가 관측된
-논문을 사용함. 전 기간 비인접 세부 토픽 조합 중 상위 10개만 출력함.
+논문을 사용함. 본문의 대표 쌍 중 1·2순위에서도 5편 이상 관측한 쌍만 출력함.
 values의 원소는 [관측 편수, 기대 편수, 상대적 희소성]임.
 0번은 2010–2025년 전체임. 시점 t의 직전 3년은 t−2012번이며 t년은 제외함.
 """
@@ -18,16 +18,26 @@ HERE = Path(__file__).resolve().parent
 YEARS = range(2010, 2026)
 IDS = range(26)
 LABELS = {
-    "T10015": "유전체·계통 분석", "T11791": "미생물 군집 생태·생리",
-    "T10782": "암 진단·치료용 나노플랫폼", "T10957": "광역학 치료",
-    "T10063": "나노입자 약물 전달", "T10920": "첨단 약물 전달 시스템",
-    "T10059": "골조직 공학 소재", "T10359": "치과 임플란트 술식·예후",
-    "T10725": "RNA 간섭·유전자 전달",
-    "T10131": "금·은 나노입자 합성·응용", "T10207": "바이오센싱·생체 분석",
-    "T11190": "의생명 3D 프린팅", "T12264": "조직공학·재생의학",
-    "T11393": "바이오센서·분석 검출",
-    "T12215": "식물 성분·생리 활성", "T14521": "약용식물 연구",
-    "T10455": "발·발목 수술", "T11018": "하지 생체역학·질환",
+    "T10009": "치매·인지장애",
+    "T10014": "식물 스트레스 반응·내성",
+    "T10071": "골 건강·골다공증",
+    "T10079": "나노입자 합성·응용",
+    "T10116": "정자·고환 기능",
+    "T10190": "대기질과 건강",
+    "T10193": "관상동맥 중재·진단",
+    "T10283": "난청·청각 재활",
+    "T10294": "세포사멸 기전",
+    "T10303": "광합성 기전",
+    "T10338": "센서·에너지 수확 소재",
+    "T10369": "미세·나노 전자기계 시스템",
+    "T10433": "발암물질·유전독성 평가",
+    "T10662": "초음파와 음파 전파",
+    "T11048": "박테리오파지·미생물 상호작용",
+    "T11231": "미생물 연료전지·환경 정화",
+    "T11366": "탄성·재료 모델링",
+    "T11419": "소재의 초분자 자기조립",
+    "T11670": "욕창 예방·관리",
+    "T12316": "기름 유출 탐지·저감",
 }
 
 
@@ -37,18 +47,29 @@ def load(root, source):
     en = {name: i for i, name in enumerate(atlas["en"])}
     ko = {name: i for i, name in enumerate(atlas["fields"])}
     with (HERE / "catalog.csv").open(encoding="utf-8-sig") as f:
-        distant = {frozenset((ko[r["분야1"]], ko[r["분야2"]]))
-                   for r in csv.DictReader(f) if r["판정"] == "비인접"}
+        distant = {
+            frozenset((ko[r["분야1"]], ko[r["분야2"]]))
+            for r in csv.DictReader(f)
+            if r["판정"] == "비인접"
+        }
     assert len(distant) == 209
     annual = {y: Counter() for y in YEARS}
     with duckdb.connect(str(source), read_only=True) as db:
-        db.execute("set threads=1; set memory_limit='650MB'; set max_temp_directory_size='0B'")
-        fields = {t: en[a] for t, a in db.execute("select topic, field from topics").fetchall()
-                  if a in en}
-        rows = db.execute("""
+        db.execute(
+            "set threads=1; set memory_limit='650MB'; set max_temp_directory_size='0B'"
+        )
+        fields = {
+            t: en[a]
+            for t, a in db.execute("select topic, field from topics").fetchall()
+            if a in en
+        }
+        rows = db.execute(
+            """
             select yr, t1, t2, count(*) from read_csv_auto(?)
             where s1 >= .10 and s2 >= .10 group by all
-            """, [str(root / "base_works.csv")]).fetchall()
+            """,
+            [str(root / "base_works.csv")],
+        ).fetchall()
         for y, x, z, n in rows:
             if x in fields and z in fields and fields[x] != fields[z]:
                 annual[y][x, z] += n
@@ -58,13 +79,20 @@ def load(root, source):
         cells = Counter()
         for (x, z), n in counts.items():
             cells[fields[x], fields[z]] += n
-        assert cells == {(a, b): n for a, b, n in atlas["groups"][str(y*100)]["pairs"]}
-    candidates = Counter()
-    for (x, z), n in total.items():
-        if frozenset((fields[x], fields[z])) in distant:
-            candidates[tuple(sorted((x, z)))] += n
-    pairs = sorted(candidates, key=lambda p: (-candidates[p], p))[:10]
-    assert len(pairs) == 10 and all(t in LABELS for p in pairs for t in p)
+        assert cells == {
+            (a, b): n for a, b, n in atlas["groups"][str(y * 100)]["pairs"]
+        }
+    # Estimate the null on the previous broad frame, then restrict display
+    # to accepted, publicly reportable pairs supported on ranks 1 & 2.
+    ranked = json.loads(
+        (HERE / "topic_pairs.js").read_text().strip().split("=", 1)[1][:-1]
+    )
+    pairs = [
+        (x, z)
+        for x, z, n, _ in ranked["groups"]["0"]["rows"]
+        if total[x, z] + total[z, x] >= 5
+    ]
+    assert len(pairs) == 8 and all(t in LABELS for p in pairs for t in p)
     return fields, pairs, annual, total
 
 
@@ -134,8 +162,12 @@ def build(root, source):
     for t in range(2013, 2026):
         pooled = sum((annual[y] for y in range(t - 3, t)), Counter())
         windows.append(series(pooled, fields, pairs))
-    return {x + "," + z: {"names": [LABELS[x], LABELS[z]],
-                         "values": [w[x, z] for w in windows]} for x, z in pairs}
+    return {
+        x
+        + ","
+        + z: {"names": [LABELS[x], LABELS[z]], "values": [w[x, z] for w in windows]}
+        for x, z in pairs
+    }
 
 
 if __name__ == "__main__":
@@ -144,6 +176,10 @@ if __name__ == "__main__":
     parser.add_argument("source", type=Path)
     args = parser.parse_args()
     data = build(args.input, args.source)
-    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
-    (HERE / "prior.js").write_text("window.pairPrior=" + payload + ";\n", encoding="utf-8")
+    payload = json.dumps(
+        data, ensure_ascii=False, separators=(",", ":"), allow_nan=False
+    )
+    (HERE / "prior.js").write_text(
+        "window.pairPrior=" + payload + ";\n", encoding="utf-8"
+    )
     print("연도별 1·2순위 원표 및 14개 기간 토픽별 주변합 검산 완료")

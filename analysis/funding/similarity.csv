@@ -1,0 +1,13 @@
+﻿판정,토픽A,토픽B,이름A,이름B,기준논문A,기준논문B,제목코사인,저널코사인,제목_두방향중_가까운순위,저널_두방향중_가까운순위,대표논문수_해당기준
+이전 기준 사례 · 제외,T10063,T10920,Nanoparticle-Based Drug Delivery,Advanced Drug Delivery Systems,1533,441,0.281638,0.752883,1,2,188
+채택,T10014,T10079,Plant Stress Responses and Tolerance,Nanoparticles: synthesis and applications,1151,1370,0.022029,0.032793,125,132,19
+채택,T10071,T10662,Bone health and osteoporosis research,Ultrasonics and Acoustic Wave Propagation,830,705,0.007649,0.005015,364,515,12
+채택,T10303,T11231,Photosynthetic Processes and Mechanisms,Microbial Fuel Cells and Bioremediation,136,644,0.01127,0.012947,178,178,8
+채택,T10009,T10190,Dementia and Cognitive Impairment Research,Air Quality and Health Impacts,2507,827,0.014572,0.019927,168,130,6
+채택,T11048,T11419,Bacteriophages and microbial interactions,Supramolecular Self-Assembly in Materials,551,213,0.012545,0.000951,140,742,6
+채택,T10079,T10116,Nanoparticles: synthesis and applications,Sperm and Testicular Function,1370,486,0.006261,0.01726,382,303,5
+채택,T10079,T10294,Nanoparticles: synthesis and applications,Cell death mechanisms and regulation,1370,802,0.0249,0.044358,178,234,5
+채택,T10193,T11366,Coronary Interventions and Diagnostics,Elasticity and Material Modeling,1396,60,0.014489,0.005672,164,192,5
+채택,T10283,T10369,Hearing Loss and Rehabilitation,Advanced MEMS and NEMS Technologies,371,424,0.010244,0.000819,132,715,5
+채택,T10338,T11670,Advanced Sensor and Energy Harvesting Materials,Pressure Ulcer Prevention and Management,3070,112,0.010011,9.7e-05,315,561,5
+채택,T10433,T12316,Carcinogens and Genotoxicity Assessment,Oil Spill Detection and Mitigation,189,81,0.005712,0.032996,290,170,5

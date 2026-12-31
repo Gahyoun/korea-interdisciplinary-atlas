@@ -8,20 +8,20 @@
   <title>대학과 연구소의 융복합 연구 | 융복합 연구지도</title>
   <meta name="description" content="국내 소속 주저자의 영문 논문에서 관측한 융복합 연구의 규모와 비중, 연구 분야의 조합을 비교한 연구 노트.">
   <link rel="stylesheet" href="style.css?v=study4">
-  <script src="distinct.js" defer></script>
-  <script src="figures.js?v=distance1" defer></script>
-  <script src="math.js?v=detail1" defer></script>
+  <script src="distinct.js?v=screen2" defer></script>
+  <script src="figures.js?v=screen2" defer></script>
+  <script src="math.js?v=screen2" defer></script>
   <script src="nav.js?v=note2" defer></script>
   <link rel="stylesheet" href="topic-view.css?v=detail1">
   <link rel="stylesheet" href="prior-view.css?v=detail1">
   <link rel="stylesheet" href="discipline-view.css?v=detail1">
-  <script src="analysis/funding/topic_pairs.js?v=detail1" defer></script>
-  <script src="analysis/funding/prior.js?v=detail1" defer></script>
-  <script src="analysis/disciplines/sensitivity.js?v=detail1" defer></script>
-  <script src="prior-view.js?v=detail1" defer></script>
-  <script src="topic-view.js?v=detail1" defer></script>
-  <script src="disciplines.js?v=detail1" defer></script>
-  <script src="app.js?v=detail1" defer></script>
+  <script src="analysis/funding/topic_pairs.js?v=screen2" defer></script>
+  <script src="analysis/funding/prior.js?v=screen2" defer></script>
+  <script src="analysis/disciplines/sensitivity.js?v=screen2" defer></script>
+  <script src="prior-view.js?v=screen2" defer></script>
+  <script src="topic-view.js?v=screen2" defer></script>
+  <script src="disciplines.js?v=screen2" defer></script>
+  <script src="app.js?v=screen2" defer></script>
   <script src="lock.js?v=study4" defer></script>
 </head>
 <body>
@@ -76,7 +76,7 @@
    <p class="tag">융복합 연구지도 · 연구 노트</p>
    <h1>대학과 연구소의<br><em>융복합 연구</em></h1>
    <p id="period"></p>
-   <p class="standfirst">한 논문에 <b>서로 인접하지 않은 두 분야 이상</b>이 함께 나타나면 융복합 후보로 봄. <a href="funding.html#rule">물리와 반도체만 결합한 경우는 제외함.</a></p>
+   <p class="standfirst">서로 다른 분야의 연구 대상과 방법이 한 논문에 함께 나타나는지 살펴봄. <a href="#screen">같은 연구 주제를 세분한 쌍은 제외함.</a></p>
    <ul class="items" id="summary" aria-live="polite"></ul>
    <p class="go"><a href="funding.html" class="cta">계열별 연구비 비교 →</a><a href="#orgs" class="jump">대학과 연구소 ↓</a></p>
   </div>
@@ -92,15 +92,25 @@
    <h2>융복합성 재분류와 소속 계열별 연구비</h2>
    <div class="brief-tables">
     <div id="ruleBrief"><h3>1. 융복합성 재분류</h3>
-     <p>2010–2025년 논문 875,085편에서 서로 인접하지 않은 분야 쌍을 찾음.</p>
-     <table><thead><tr><th scope="col">분야 조합</th><th scope="col">판정</th></tr></thead><tbody><tr><th scope="row">물리 × 반도체</th><td>제외</td></tr><tr><th scope="row">물리 × 재료과학</th><td>제외</td></tr><tr><th scope="row">심리학 × 신경과학</th><td>제외</td></tr><tr><th scope="row">물리 × 의학</th><td>포함</td></tr><tr><th scope="row">컴퓨터과학 × 사회과학</th><td>포함</td></tr></tbody></table>
-     <p>기존 1·2순위 분야 결합 후보 109,135편 중 25,339편이 남고 3순위 토픽으로 1,371편을 추가함. 새 기준의 후보는 <b>26,710편(3.05%)</b>임.</p>
-     <a href="funding.html#rule">분야 쌍 판정과 반도체 사례 →</a>
+     <p>2010–2025년 국내 소속 주저자 논문 875,085편에서 단계별로 남은 편수임.</p>
+     <table><thead><tr><th scope="col">적용한 기준</th><th scope="col">논문 수</th></tr></thead><tbody>
+      <tr><th scope="row">분야군 구분과 인접 예외 적용</th><td>26,710편</td></tr>
+      <tr><th scope="row">양쪽 토픽의 기준 논문 각 30편 이상</th><td>23,284편</td></tr>
+      <tr><th scope="row">제목·학술지 구성이 가까운 쌍 제외</th><td>3,944편</td></tr>
+      <tr><th scope="row">토픽명과 논문 제목 검토 후</th><td><b>830편</b></td></tr>
+     </tbody></table>
+     <p>전체의 <b>0.095%</b>가 엄격한 기준을 통과함. 근거가 부족해 판단을 보류한 경우도 빠지므로 국내 융복합 연구의 전체 비율로 일반화하기 어려움.</p>
+     <a href="#screen">인접 토픽을 걸러낸 방법 ↓</a>
     </div>
     <div id="fundBrief"><h3>2. 소속 계열별 연구비 비교</h3>
-     <p>2016–2023년 융복합 후보 15,028편 중 주저자의 소속 계열을 추정한 10,607편을 NTIS 등록 성과와 대조함.</p>
-     <table><thead><tr><th scope="col">소속 계열</th><th scope="col">논문</th><th scope="col">금액 확인율</th><th scope="col">중앙값</th></tr></thead><tbody><tr><th scope="row">인문사회</th><td>798편</td><td>7.5%</td><td>1.40억 원</td></tr><tr><th scope="row">공학</th><td>3,532편</td><td>42.1%</td><td>1.86억 원</td></tr><tr><th scope="row">의학·보건</th><td>3,839편</td><td>28.3%</td><td>1.02억 원</td></tr><tr><th scope="row">자연과학</th><td>2,438편</td><td>34.1%</td><td>1.38억 원</td></tr></tbody></table>
-     <p>금액을 확인한 논문은 <b>3,467편</b>임. 중앙값은 계열별로 중복을 제거한 연차과제의 정부연구비임. 확인율이 달라 계열별 지원 수준으로 일반화하기 어려움.</p>
+     <p>2016–2023년 후보 497편 중 주저자 소속 계열을 추정한 346편을 NTIS 등록 논문과 대조함.</p>
+     <table><thead><tr><th scope="col">소속 계열</th><th scope="col">논문</th><th scope="col">금액 확인</th><th scope="col">중앙값</th></tr></thead><tbody>
+      <tr><th scope="row">인문사회</th><td>15편</td><td>2편</td><td>—</td></tr>
+      <tr><th scope="row">공학</th><td>149편</td><td>76편</td><td>2.45억 원</td></tr>
+      <tr><th scope="row">의학·보건</th><td>119편</td><td>42편</td><td>1.01억 원</td></tr>
+      <tr><th scope="row">자연과학</th><td>63편</td><td>31편</td><td>1.08억 원</td></tr>
+     </tbody></table>
+     <p><b>151편</b>과 연결된 연차과제 227건의 정부연구비를 집계함. 10건 미만은 중앙값을 표시하지 않음. 계열마다 확인율과 연구 주제가 달라 소속의 효과를 추정하기 어려움.</p>
      <a href="funding.html#distribution">분포와 비교 조건 →</a>
     </div>
    </div>
@@ -115,6 +125,33 @@
      <li>두 토픽이 과거 문헌에서 얼마나 자주 함께 등장했는지는 별도로 확인함. 각 토픽의 출현 빈도를 반영한 기대치보다 실제 조합이 많을수록 상대적 희소성은 낮아짐.</li>
     </ul><a href="#flows" class="jump">세부 조합 보기 ↓</a>
    </div>
+   <section id="screen" aria-label="인접 토픽 판정">
+    <div class="row">
+     <div class="name"><h3>약물전달 두 토픽을 제외한 이유</h3><p>재료과학과 약제학의 경계</p></div>
+     <ul class="items">
+      <li><b>나노입자 약물전달 × 첨단 약물전달 시스템</b>은 전달체의 한 유형과 이를 포괄하는 상위 주제가 짝을 이룬 사례임. 기존 순위표에서 이 쌍으로 분류한 188편을 해당 조합에서 제외함. 같은 논문에 다른 조합이 있으면 그 쌍을 따로 심사함.</li>
+      <li>두 토픽을 각각 주제로 한 기준 논문 1,533편과 441편을 대조함. 2,342개 토픽 중 제목 용어는 서로 가장 가까웠고, 게재 학술지 구성도 서로 2위와 3위였음.</li>
+      <li>반면 <b>식물 스트레스 반응 × 나노입자 합성·응용</b>의 경우 금속 산화물 나노입자에 노출된 식물의 생리 반응이나 염분 내성을 함께 다뤄 후보로 남김.</li>
+     </ul><a class="jump" href="#screenSteps">판정 과정 ↓</a>
+    </div>
+    <details id="screenSteps"><summary>토픽별로 무엇을 대조했고, 기준에 따라 몇 편이 남았는가</summary>
+     <ul class="items">
+      <li><b>분야군 대조.</b> 상위 세 토픽 중 점수가 각각 0.10 이상인 모든 쌍을 비교함. 같은 분야군에 속한 쌍과 사전에 정한 11개 인접 예외를 제외함. 물리와 반도체만 결합한 논문은 이 단계에서 제외됨. <a href="funding.html#rule">분류표 보기</a></li>
+      <li><b>기준 논문 선정.</b> 점수가 0.10 이상인 토픽이 하나뿐이고 제목과 학술지 정보가 있는 논문 660,185편을 사용함. 각 토픽의 기준 논문이 30편 미만이면 자료 부족으로 판단을 보류함.</li>
+      <li><b>두 가지 유사도.</b> 토픽마다 제목에 등장한 단어별 논문 수와 게재 학술지별 논문 수를 따로 집계함. 여러 토픽에 두루 나타나는 항목의 가중치를 낮춘 뒤(TF–IDF) 코사인 유사도로 순위를 구함.
+       <ul><li>한쪽에서 보더라도 상대가 나머지 2,341개 토픽 중 제목 또는 학술지 유사도 상위 117위 이내이면 제외함. 두 지표 모두에서 멀어야 다음 단계로 넘어감.</li></ul></li>
+      <li><b>제목 검토.</b> 남은 3,128쌍의 토픽명과 관련 논문 제목을 AI로 검토함. 같은 연구의 하위 유형, 통상적인 분석 기법이나 표준 응용, 제목만으로 구별이 어려운 쌍을 보류함. 별개의 연구 문제나 방법을 식별할 수 있는 647쌍이 남음.
+       <ul><li>판정 단위는 토픽 쌍임. 여러 쌍이 남은 논문은 한 번만 집계함. 개별 논문의 전문을 읽은 전문가 합의 판정은 이루어지지 않음.</li></ul></li>
+     </ul>
+     <div class="scroll"><table aria-label="인접성 기준별 잔존 편수"><thead><tr><th scope="col">인접으로 제외한 범위</th><th scope="col">제목 검토 전</th></tr></thead><tbody>
+      <tr><th scope="row">상위 1%</th><td>9,927편</td></tr><tr><th scope="row">상위 2%</th><td>7,182편</td></tr>
+      <tr><th scope="row">상위 5% · 본문 기준</th><td>3,944편</td></tr><tr><th scope="row">상위 10%</th><td>2,044편</td></tr>
+     </tbody></table></div>
+     <p>5%와 30편은 이 분석에서 정한 기준임. 후보 830편에서 유사도 상위 10%까지 더 제외하면 479편이 남음. 두 토픽의 기준 논문 수를 각각 50편, 100편 이상으로 높이면 757편, 633편이 남음.</p>
+     <p>연구자들이 서로 다른 지식을 결합해도 이미 같은 학술지에 자주 싣는 조합이나 신생 토픽은 빠질 수 있음. 전 기간의 기록으로 기준을 고정한 뒤 발행연도별로 나눠 봄.</p>
+     <a href="analysis/funding/screening.csv" download>단계별 편수와 토픽 쌍 수 내려받기 (CSV)</a>
+    </details>
+   </section>
    <section id="priorView" aria-label="세부 토픽 조합의 과거 빈도와 상대적 희소성"></section>
    <p class="lead">대학과 독립 연구소의 논문 수가 다르면, 융복합 논문을 세는 것만으로는 각 집단에서 융복합 연구가 차지하는 비중을 알기 어려움.</p>
    <div class="row">
@@ -131,10 +168,10 @@
    </div>
    <details id="candidateRule">
     <summary>융복합 후보를 정하는 식</summary>
-    <p>논문 <i>i</i>의 상위 세 토픽 중 점수 0.10 이상인 고유 분야의 집합을 <i>F</i><sub>i</sub>로, 비인접 분야 쌍의 목록을 <i>E</i>로 둠.</p>
+    <p>논문 <i>i</i>의 상위 세 토픽 중 점수 0.10 이상인 고유 토픽의 집합을 <i>F</i><sub>i</sub>로, 분야군·서지 유사도·제목 검토를 통과한 토픽 쌍의 집합을 <i>E</i>로 둠.</p>
     <div data-formula="flag"></div>
     <ul class="items">
-     <li>서로 다른 두 분야가 비인접 쌍 목록에 한 번이라도 함께 있으면 <i>D</i><sub>i</sub>가 1임.
+     <li>논문에 남은 토픽 중 한 쌍 이상이 <i>E</i>에 속하면 <i>D</i><sub>i</sub>가 1임.
       <ul><li>한 조건이라도 충족하지 못하거나 판정 정보가 부족하면 0으로 둠.</li></ul></li>
      <li>전체 분석 대상 <i>N</i>편 중 이 조건을 충족하는 <i>M</i>편의 비율을 <i>p</i>로 표시함.
       <ul><li>판정 정보가 부족한 논문도 분모에 포함함.</li></ul></li>
@@ -213,14 +250,14 @@
     <div class="name"><h3>같은 토픽에서의 차이</h3><p>2010–2025년 전체 조건</p></div>
     <ul class="items">
      <li>두 소속에 겹친 논문 56,018편을 빼고, 같은 해 같은 1순위 토픽에 논문이 있는 두 집단을 비교함. 각 토픽·연도에서 독립 연구소 논문 수에 비례해 두 집단에 같은 가중치를 적용함.</li>
-     <li>연구소에서 대학을 뺀 차이는 각 집단에 1편 이상인 경우 <b>+0.07%p</b>, 5편 이상인 경우 <b>−0.14%p</b>임.
+     <li>연구소에서 대학을 뺀 차이는 각 집단에 1편 이상인 경우 <b>+0.012%p</b>, 5편 이상인 경우 <b>−0.027%p</b>임.
       <ul><li>연구소 쪽 비교 대상이 39,560편에서 17,925편으로 줄어듦. 비교할 수 있는 토픽 자체가 달라져 어느 기관 유형이 더 융복합적이라고 일반화하기 어려움.</li></ul></li>
     </ul>
     <a href="#fixedCompare" class="jump">조건별 수치 ↓</a>
    </div>
    <details id="fixedCompare"><summary>정의와 비교 대상을 바꾼 결과</summary>
     <p>마지막 세 행은 두 소속을 함께 표기한 논문을 제외하고 토픽·연도를 맞춘 결과임. 편수는 가중 전 관측 수, 비율은 독립 연구소 구성으로 표준화한 값임. 맨 위의 기존 두 토픽 기준에는 인접 분야도 포함됨.</p>
-    <div class="scroll" tabindex="0" role="region" aria-label="후보 정의별 비중"><table><thead><tr><th scope="col">비교 조건</th><th scope="col">대학 편수</th><th scope="col">연구소 편수</th><th scope="col">대학</th><th scope="col">연구소</th><th scope="col">연구소 − 대학</th></tr></thead><tbody><tr><th scope="row">기존 두 토픽 · 소속 중복 포함</th><td>796,804</td><td>96,235</td><td>12.56%</td><td>14.17%</td><td>+1.60%p</td></tr><tr><th scope="row">비인접 · 소속 중복 포함</th><td>796,804</td><td>96,235</td><td>3.09%</td><td>3.33%</td><td>+0.24%p</td></tr><tr><th scope="row">비인접 · 소속 중복 제외</th><td>740,786</td><td>40,217</td><td>3.06%</td><td>3.16%</td><td>+0.10%p</td></tr><tr><th scope="row">같은 토픽·연도 각 1편 이상</th><td>413,368</td><td>39,560</td><td>3.01%</td><td>3.08%</td><td>+0.07%p</td></tr><tr><th scope="row">같은 토픽·연도 각 5편 이상</th><td>127,621</td><td>17,925</td><td>2.50%</td><td>2.36%</td><td>−0.14%p</td></tr><tr><th scope="row">같은 토픽·연도 각 10편 이상</th><td>43,734</td><td>7,617</td><td>3.03%</td><td>2.73%</td><td>−0.29%p</td></tr></tbody></table></div>
+    <div class="scroll" tabindex="0" role="region" aria-label="후보 정의별 비중"><table><thead><tr><th scope="col">비교 조건</th><th scope="col">대학 편수</th><th scope="col">연구소 편수</th><th scope="col">대학</th><th scope="col">연구소</th><th scope="col">연구소 − 대학</th></tr></thead><tbody><tr><th scope="row">기존 두 토픽 · 소속 중복 포함</th><td>796,804</td><td>96,235</td><td>12.562%</td><td>14.165%</td><td>+1.603%p</td></tr><tr><th scope="row">분야군만 판정 · 중복 포함</th><td>796,804</td><td>96,235</td><td>3.087%</td><td>3.330%</td><td>+0.243%p</td></tr><tr><th scope="row">세부 검토 후 · 중복 포함</th><td>796,804</td><td>96,235</td><td>0.097%</td><td>0.107%</td><td>+0.010%p</td></tr><tr><th scope="row">세부 검토 후 · 중복 제외</th><td>740,786</td><td>40,217</td><td>0.096%</td><td>0.102%</td><td>+0.006%p</td></tr><tr><th scope="row">같은 토픽·연도 · 각 1편 이상</th><td>413,368</td><td>39,560</td><td>0.089%</td><td>0.101%</td><td>+0.012%p</td></tr><tr><th scope="row">같은 토픽·연도 · 각 5편 이상</th><td>127,621</td><td>17,925</td><td>0.060%</td><td>0.033%</td><td>−0.027%p</td></tr><tr><th scope="row">같은 토픽·연도 · 각 10편 이상</th><td>43,734</td><td>7,617</td><td>0.040%</td><td>0.026%</td><td>−0.013%p</td></tr></tbody></table></div>
     <a href="analysis/funding/contrast.csv" download>점수 0.20과 분야별 결과까지 내려받기 (CSV)</a>
    </details>
    <details id="overlapOptions"><summary>중복 소속 처리와 기관별 분모 확인</summary>
@@ -239,7 +276,8 @@
    <div class="row">
     <div class="name"><h3>조합을 읽는 기준</h3></div>
     <ul class="items">
-     <li>‘나노입자 약물전달’과 ‘첨단 약물전달 시스템’처럼 한 연구 대상의 서로 가까운 측면이 별도 토픽으로 분류될 수 있음. 두 코드가 함께 관측된 사실만으로 서로 다른 연구 공동체의 협업을 확정하기 어려움.</li>
+     <li>제목과 게재 학술지가 가깝거나 한 주제의 하위 유형에 해당하는 쌍을 제외함. 별개의 세부 주제 두 개가 관측되어도 저자들이 다른 전공인지까지는 알 수 없음. <a href="#screen">약물전달 사례와 판정 기준</a></li>
+     <li>식물 스트레스와 나노입자는 제목 유사도 125위, 학술지 유사도 132위로 경계인 117위에 가까움. 제외 범위를 상위 10%로 넓히면 이 쌍도 빠짐. <a href="analysis/funding/similarity.csv" download>공개 조합별 순위와 유사도 (CSV)</a></li>
      <li>현재 표에서는 3순위까지 검토함. 과거 빈도 비교에는 1·2순위만 사용하므로 두 표의 관측 편수는 다를 수 있음.</li>
     </ul><a class="jump" href="#priorView">과거 빈도와 비교 ↑</a>
    </div>
@@ -258,20 +296,20 @@
     <a href="#browse" class="jump">토픽 찾아보기 ↓</a>
    </div>
    <div class="row">
-    <div class="name"><h3>편수가 가장 많은 토픽</h3><p>1순위 토픽 기준</p></div>
+    <div class="name"><h3>편수가 가장 많은 토픽</h3><p>대표 쌍 중 앞선 토픽</p></div>
     <ul class="items"><li id="case"></li></ul>
    </div>
    <details id="browse">
     <summary>토픽별 소속 기관 찾아보기</summary>
     <div class="explore">
      <div class="directory">
-      <div class="tools"><select id="field" aria-label="1순위 분야"></select><label class="query"><input type="search" id="q" placeholder="토픽 검색" aria-label="토픽명 검색"></label></div>
+      <div class="tools"><select id="field" aria-label="대표 쌍 중 앞선 분야"></select><label class="query"><input type="search" id="q" placeholder="토픽 검색" aria-label="토픽명 검색"></label></div>
       <div class="listhead"><b>토픽명</b><span>논문 수 ↓</span></div>
       <div id="entries"></div><div id="pager"></div>
      </div>
      <div id="detail" aria-live="polite"></div>
     </div>
-    <p class="fine">5편 이상인 토픽만 표시함. 기관별로 같은 논문을 한 번만 집계하고, 토픽별로 5편 이상 확인된 상위 8개 기관까지 표시함.</p>
+    <p class="fine">대표 쌍에서 순위가 앞선 토픽으로 묶음. 2·3순위 쌍만 인정된 논문은 2순위 토픽을 사용함. 5편 이상인 토픽만 표시함. 기관별로 같은 논문을 한 번만 집계하고, 토픽별로 5편 이상 확인된 상위 8개 기관까지 표시함.</p>
    </details>
   </section>
 
@@ -333,7 +371,7 @@
    <div class="row">
     <div class="name"><h3>토픽 분류</h3><p>상위 세 토픽 · 0.10 이상</p></div>
     <ul class="items">
-     <li>OpenAlex 상위 세 토픽에서 점수 0.10 이상인 서로 다른 분야를 추림. 이공, 생명·의학, 인문사회 중 분야군이 다르고 11개 인접 예외에 속하지 않는 쌍이 있으면 융복합 후보로 분류함. <a href="funding.html#rule">분야군과 예외 확인</a>
+     <li>OpenAlex 토픽 중 분야군이 다르고 11개 인접 예외에 속하지 않는 쌍을 추림. 이 중 제목과 학술지 구성이 멀고 제목 검토에서도 서로 다른 연구 내용이 확인된 쌍만 남김. <a href="#screenSteps">세부 판정 기준</a> <a href="funding.html#rule">분야군과 예외 확인</a>
       <ul><li>토픽이 두 개 미만인 논문도 전체 분석 대상에 포함함.</li></ul></li>
      <li>토픽 순위는 지식 전파의 방향이나 연구의 질을 나타내지 않음.
       <ul><li>실제 협업이나 학문 간 통합 수준은 별도 확인이 필요함.</li></ul></li>

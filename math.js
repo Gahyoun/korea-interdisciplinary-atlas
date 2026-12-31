@@ -37,12 +37,17 @@ const notation = {
 };
 function renderMath(group){
  const {u,r,gap}=measures(group);
- const values={M:group.m,N:group.n,p:(100*group.m/group.n).toFixed(2),
-  uM:u.m,rM:r.m,uN:u.n,rN:r.n,ratio:(u.m/r.m).toFixed(2),
-  uRate:u.rate.toFixed(2),rRate:r.rate.toFixed(2),
-  gap:gap.toFixed(Math.abs(gap)<.01?4:2)};
+ const values={M:group.m,N:group.n,p:(100*group.m/group.n).toFixed(3),
+  uM:u.m,rM:r.m,uN:u.n,rN:r.n,ratio:r.m?(u.m/r.m).toFixed(3):null,
+  uRate:u.rate.toFixed(3),rRate:r.rate.toFixed(3),
+  gap:gap.toFixed(Math.abs(gap)<.001?5:3)};
  const substitute=text=>text.replace(/!(\w+)!/g,(_,fieldName)=>String(values[fieldName]));
  for(const slot of document.querySelectorAll('[data-formula]')){
+   if(slot.dataset.formula==='multiple'&&!r.m){
+     slot.dataset.tex='';
+     slot.textContent='독립 연구소 후보가 0편이므로 배율을 계산하지 않음.';
+     continue;
+   }
    const [source,mathml]=notation[slot.dataset.formula];
    slot.dataset.tex=substitute(source);
    slot.innerHTML=substitute(mathml);

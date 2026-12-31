@@ -36,6 +36,18 @@ def prepare(root):
     )
     db.read_csv(str(root / "base_budgets.csv"), all_varchar=True).create_view("budgets")
     db.read_csv(str(OUT / "fields.csv")).create_view("fields")
+    db.read_csv(str(root / "base_works.csv")).create_view("topic_slots")
+    db.read_csv(str(root / "topic_rules.csv")).create_view("topic_rules")
+    # All source decisions stay local, including pairs below the release minimum.
+    # Unordered topic pairs must have a single, explicit decision.
+    assert q(
+        """select count(*)=count(distinct (ta,tb)) and count(*)>0
+                and countif(ta is null or tb is null or ta>=tb or keep is null or keep not in (0,1))=0
+          from topic_rules"""
+    ).fetchone()[0]
+    assert q(
+        "select keep from topic_rules where ta='T10063' and tb='T10920'"
+    ).fetchone() == (0,)
     groups = dict(q("select id,area from fields").fetchall())
     assert (
         len(groups) == 26
@@ -56,12 +68,22 @@ def prepare(root):
         """create table source as
       select p.wid,p.yr,p.base,p.method,a.base topical,
           a.id i,b.id j,c.id k, p.s1,p.s2,p.s3,
-          x.i is not null far12,y.i is not null far13,z.i is not null far23
-      from papers p left join fields a on a.field=p.f1
+          x.i is not null oldfar12,y.i is not null oldfar13,z.i is not null oldfar23,
+          x.i is not null and coalesce(r12.keep=1,false) far12,
+          y.i is not null and coalesce(r13.keep=1,false) far13,
+          z.i is not null and coalesce(r23.keep=1,false) far23,
+          (p.s1>=.10 and p.s2>=.10 and x.i is not null and r12.keep is null)
+          or (p.s1>=.10 and p.s3>=.10 and y.i is not null and r13.keep is null)
+          or (p.s2>=.10 and p.s3>=.10 and z.i is not null and r23.keep is null) uncovered
+      from papers p join topic_slots w using(wid,yr)
+      left join fields a on a.field=p.f1
       left join fields b on b.field=p.f2 left join fields c on c.field=p.f3
       left join distant x on a.id=x.i and b.id=x.j
       left join distant y on a.id=y.i and c.id=y.j
-      left join distant z on b.id=z.i and c.id=z.j;
+      left join distant z on b.id=z.i and c.id=z.j
+      left join topic_rules r12 on least(w.t1,w.t2)=r12.ta and greatest(w.t1,w.t2)=r12.tb
+      left join topic_rules r13 on least(w.t1,w.t3)=r13.ta and greatest(w.t1,w.t3)=r13.tb
+      left join topic_rules r23 on least(w.t2,w.t3)=r23.ta and greatest(w.t2,w.t3)=r23.tb;
       create table valid as select distinct project_number, year::int y,gov_funds::bigint amount
        from budgets where year::int between 2014 and 2023 and gov_funds::bigint>0
        and gov_funds::bigint<=total_funds::bigint;
@@ -74,10 +96,9 @@ def prepare(root):
     assert q(
         "select count(*)=count(distinct (project_number,y)) from valid"
     ).fetchone()[0]
-    assert q("select count(*),countif(i<>j and s2>=0.1) from source").fetchone() == (
-        875085,
-        109135,
-    )
+    assert q(
+        "select count(*),count(distinct wid),countif(i<>j and s2>=0.1),countif(uncovered) from source"
+    ).fetchone() == (875085, 875085, 109135, 0)
     assert (
         q(
             "select count(*) from source where base not in ('인문사회','공학','의학·보건','자연과학')"
@@ -137,20 +158,37 @@ def classify(db):
        when (s2>=t and i<>j) or (s3>=t and i<>k) then '인접' else '단일' end);
     """
     )
-    rules = [
-        "kind(i,j,k,s1,s2,s3,far12,far13,far23," + score + ") " + label
-        for score, label in [
-            ("0.10", "basic"),
-            ("0.20", "strict"),
-            ("0.000000000001", "loose"),
-        ]
-    ]
-    db.execute("create table labels as select *, " + ",".join(rules) + " from source")
+    # Keep the original field-only decision as its own sensitivity comparison.
+    # A pair rejected by the topic screen can be ambiguous rather than adjacent.
+    # Such papers must not inflate the adjacent reference group.
     db.execute(
-        """create table classified as select l.*,
-       ((s2>=.10 and x.i is not null) or (s3>=.10 and (y.i is not null or z.i is not null))) as rare
-       from labels l left join rare_pairs x on l.i=x.i and l.j=x.j
-       left join rare_pairs y on l.i=y.i and l.k=y.j left join rare_pairs z on l.j=z.i and l.k=z.j"""
+        """create table labels as
+           select *,
+             kind(i,j,k,s1,s2,s3,oldfar12,oldfar13,oldfar23,.10) field_only,
+             kind(i,j,k,s1,s2,s3,oldfar12,oldfar13,oldfar23,.20) field_strict,
+             kind(i,j,k,s1,s2,s3,far12,far13,far23,.10) refined,
+             kind(i,j,k,s1,s2,s3,far12,far13,far23,.20) refined_strict
+           from source;
+           create table classified as select l.*,
+           case when field_only='융복합' and refined<>'융복합' then '세부 제외'
+                else refined end as basic,
+           case when field_strict='융복합' and refined_strict<>'융복합' then '세부 제외'
+                else refined_strict end as strict,
+           ((s1>=.10 and s2>=.10 and far12 and x.i is not null)
+             or (s1>=.10 and s3>=.10 and far13 and y.i is not null)
+             or (s2>=.10 and s3>=.10 and far23 and z.i is not null)) as rare
+           from labels l left join rare_pairs x on l.i=x.i and l.j=x.j
+           left join rare_pairs y on l.i=y.i and l.k=y.j left join rare_pairs z on l.j=z.i and l.k=z.j"""
+    )
+    assert (
+        db.execute(
+            """select countif(field_only='융복합'),
+           countif(field_only='융복합' and i<>j and s2>=.10),
+           countif(strict='융복합' and basic<>'융복합'),
+           countif(basic='융복합' and field_only<>'융복합')
+           from classified"""
+        ).fetchone()
+        == (26710, 25339, 0, 0)
     )
     assert (
         db.execute(
@@ -169,7 +207,7 @@ def classify(db):
 
 def groups(db, scenario):
     attr = "topical" if scenario == "topic" else "base"
-    cutoff = {"strict": "strict", "loose": "loose"}.get(scenario, "basic")
+    cutoff = {"strict": "strict", "field_only": "field_only"}.get(scenario, "basic")
     start = 2019 if scenario == "late" else 2016
     restrict = (
         "and method in ('동일연도 공시 연결','동일연도 같은 대학 학과명')" if scenario == "school" else ""
@@ -180,7 +218,7 @@ def groups(db, scenario):
     db.execute(
         f"""create or replace temp table selected as
         select wid,yr,{attr} as base,{cutoff} as kind from classified
-        where yr between {start} and 2023 and {attr} is not null {restrict} and {cutoff} <> '미정';
+        where yr between {start} and 2023 and {attr} is not null {restrict} and {cutoff} in ('융복합','인접','단일');
         create or replace temp table hit as
         select w.*,l.project_number,l.y,l.amount from selected w left join links l on l.wid=w.wid {years};
         create or replace temp table grant_rows as select distinct base,kind,project_number,y,amount
@@ -219,6 +257,22 @@ def groups(db, scenario):
                 q3=c,
             )
         )
+    for base in BASES:
+        for kind in KINDS:
+            if not any(r["base"] == base and r["kind"] == kind for r in rows):
+                rows.append(
+                    dict(
+                        base=base,
+                        kind=kind,
+                        n=0,
+                        reg=0,
+                        verified=0,
+                        projects=0,
+                        q1=None,
+                        median=None,
+                        q3=None,
+                    )
+                )
     assert len(rows) == 12
     return sorted(rows, key=lambda r: (BASES.index(r["base"]), KINDS.index(r["kind"])))
 
@@ -229,7 +283,7 @@ def report(db):
         "rare",
         "topic",
         "strict",
-        "loose",
+        "field_only",
         "late",
         "year",
         "school",
@@ -248,7 +302,7 @@ def report(db):
     )
     result["amounts"] = list(
         db.execute(
-            """select count(*),countif(k>1),median(amount)::bigint from
+            """select count(*),coalesce(countif(k>1),0),median(amount)::bigint from
        (select project_number,y,amount,count(*) k from grant_rows where kind='융복합' group by all)"""
         ).fetchone()
     )
@@ -273,11 +327,11 @@ def report(db):
         for row in db.execute(
             """select yr,count(*),countif(basic='융복합'),
         countif(basic='인접'),countif(basic='단일'),countif(basic='미정'),
-        countif(rare),countif(s2>=.10 and i<>j),countif(s2>=.10 and i<>j and basic='융복합')
+        countif(rare),countif(s2>=.10 and i<>j),countif(s2>=.10 and i<>j and basic='융복합'),countif(basic='세부 제외')
         from classified group by yr order by yr"""
         ).fetchall()
     ]
-    assert all(row[1] == sum(row[2:6]) for row in result["allYears"])
+    assert all(row[1] == sum(row[2:6]) + row[9] for row in result["allYears"])
     result["baseYears"] = [
         list(row)
         for row in db.execute(
@@ -303,7 +357,18 @@ if __name__ == "__main__":
         ("catalog", ["분야1", "분야2", "분야군1", "분야군2", "판정", "상위2_관측", "상위2_기대", "S"]),
         (
             "allYears",
-            ["발행연도", "전체", "융복합", "인접", "단일", "미정", "융복합_중_드문결합", "기존후보", "기존후보_중_융복합"],
+            [
+                "발행연도",
+                "전체",
+                "융복합",
+                "인접",
+                "단일",
+                "미정",
+                "융복합_중_드문결합",
+                "기존후보",
+                "기존후보_중_융복합",
+                "세부검토_제외",
+            ],
         ),
         ("baseYears", ["과제연도", "기반", "결합", "고유 연차", "중앙값_원"]),
     ]:
@@ -334,7 +399,7 @@ if __name__ == "__main__":
             ]
         )
         for name, rows in result.items():
-            if isinstance(rows[0], dict):
+            if rows and isinstance(rows[0], dict):
                 for row in rows:
                     writer.writerow([name, *row.values()])
     print("검산 완료", result["counts"], result["amounts"])

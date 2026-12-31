@@ -16,13 +16,13 @@ c.fetchall()
 c.read_parquet(str(root / "cohort.parquet")).create_view("cohort")
 c.read_parquet(str(root / "lead.parquet")).create_view("lead")
 c.read_csv(str(root / "all-insts.csv")).create_view("institutions")
-# Use the first qualifying pair by topic rank (12, 13, 23). Keep original rank 1 for topic lookups.
+# Use the first qualifying pair by topic rank (12, 13, 23). For (2,3) use rank 2 for lookups.
 q(
     """create table m as select row_number() over(order by p.wid)::int i, p.wid,p.yr,p.kf,p.kc,p.sc,p.ss,p.ntis,
  z.basic='융복합' mix,z.strict='융복합' mix20,z.basic<>'미정' as eligible,
  case when z.far12 and z.s2>=.1 or z.far13 and z.s3>=.1 then z.i else z.j end as first_id,
  case when z.far12 and z.s2>=.1 then z.j else z.k end as second_id,
- p.f1, p.name1 t from cohort p join classified z on p.wid=z.wid and p.yr=z.yr;
+ case when first_id=z.i then p.f1 else p.f2 end as f1, case when first_id=z.i then p.name1 else p.name2 end as t from cohort p join classified z on p.wid=z.wid and p.yr=z.yr;
 create table a as
 select i, s.aid, s.fr, s.cr, ii, coalesce(ins.sector,'O') sec, ins.name org
 from (select distinct wid,aid,fr,cr,unnest(string_split(ids,'|')) ii from lead) s
@@ -140,8 +140,8 @@ def jsave(f, data):
     Path(f).write_text("window.ATLAS=" + s + ";\n")
 
 
-assert g[0]["n"] == 875085 and g[0]["m"] == 26710 and len(g) == 153
-assert not any(not row["m"] or not row["sectors"]["R"][1] for row in g.values())
+assert g[0]["n"] == 875085 and g[0]["m"] == 830 and len(g) == 153
+assert all(row["sectors"]["R"][0] and row["sectors"]["U"][0] for row in g.values())
 allowed = set(q("select i,j from distant").fetchall())
 assert all((a, b) in allowed for row in g.values() for a, b, n in row["pairs"])
 jsave(OUT.parent.parent / "distinct.js", data)

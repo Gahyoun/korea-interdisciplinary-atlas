@@ -37,7 +37,7 @@ rows = db.execute(
 """
 ).fetchall()
 assert sum(r[2] for r in rows) == 573
-assert all(other == (kind == "융복합") for other, kind, _ in rows)
+assert all(other == (kind in ("융복합", "세부 제외")) for other, kind, _ in rows)
 with (OUT / "case.csv").open("w", encoding="utf-8-sig", newline="") as f:
     w = csv.writer(f, lineterminator="\n")
     w.writerow(["이공 외 분야 추가 관측", "분류", "논문 수"])
