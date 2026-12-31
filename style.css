@@ -150,6 +150,11 @@ tbody tr:hover{background:#f4f7ff}
 #allPairs thead{position:sticky;top:0}
 .partial{font-size:1.15rem;color:#a34a0b}
 
+/* 독립분과 */
+#disciplineTable h3{margin:2.2rem 0 0;font-size:1.5rem}
+:is(#disciplineTable,#disciplineRules) :is(th,td):last-child{text-align:left}
+#disciplines .verdict{margin-bottom:2.2rem}
+
 /* 토픽 찾아보기 */
 .explore{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:3.2rem;padding:.6rem 0 1.4rem}
 .tools,#filters{display:flex;flex-wrap:wrap;gap:1.2rem;align-items:end}
@@ -215,7 +220,7 @@ td:has(.bar){width:28%;min-width:9rem}
 .verdict dt{font-size:1.4rem;font-weight:700;color:#142745}
 .refs{font-size:1.4rem}
 cite{font-style:normal;font-weight:700}
-#normPlot svg,#teamPlot svg,#citePlot svg{display:block;width:100%;height:auto;font-family:var(--font)}
+#normPlot svg,#teamPlot svg,#citePlot svg,#disciplinePlot svg{display:block;width:100%;height:auto;font-family:var(--font)}
 
 /* 비공개 노트 */
 .note-reader{width:min(44rem,92vw);max-width:none;max-height:92dvh;padding:0;border:1px solid var(--line);border-radius:1.2rem;color:var(--ink);background:#fff;

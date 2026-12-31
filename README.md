@@ -24,6 +24,7 @@
 - 부록에서 연도·색인·주저자 조건을 선택하고 CSV를 내려받을 수 있음. 연도별 전체표는 항상 전체 조건 기준임.
 - 저장소를 내려받은 뒤 index.html을 열어 오프라인에서 이용 가능함. 공개 파일에는 집계에 사용한 개별 논문, 저자 ID 또는 암호가 포함되지 않음.
 - [방법론](https://gahyoun.github.io/korea-interdisciplinary-atlas/methods.html)에 데이터 처리와 계산 방법을 단계별로 정리함. 코드와 집계표는 [`analysis/methods`](analysis/methods/)에 있음. 본문의 집계와 달리 공개본에서 다시 구성한 895,493편을 사용함.
+- '융합이 강한 독립분과' 항목은 학과가 따로 있는 56개 분과를 비교함. 코드와 집계표는 [`analysis/disciplines`](analysis/disciplines/)에 있음. 방법론과 같은 895,493편을 사용하므로 분석 조건 변경이 적용되지 않음.
 - 비공개 노트는 암호만으로 엶. `python3 tools/embed_vault.py research.vault`로 만든 `vault.js`가 있을 때 열리며, 이 파일에는 암호문만 들어감. 누구나 암호문을 내려받아 암호를 추측해 볼 수 있으므로 길고 고유한 암호를 사용함.
 - 본문 글꼴은 나눔고딕(SIL OFL 1.1, [라이선스](fonts/LICENSE))임.
 
