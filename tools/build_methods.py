@@ -47,6 +47,8 @@ def total(key):
     return sum(int(r[key]) for r in years)
 
 
+with open(ROOT / 'analysis/evidence/screen.csv', encoding='utf-8-sig') as f:
+    screened = next(int(r['전체']) for r in csv.DictReader(f) if r['이전 범위'] == '전체')
 n_topics = sum(int(sets[C26][k]) for k in ('한 분야로 합쳐짐', '둘', '셋'))
 assert all(sum(int(r[k]) for k in ('한 분야로 합쳐짐', '둘', '셋')) == n_topics for r in sets.values())
 assert total('전체') == int(original['전체']) and total('기존후보') == int(original['후보(0.10)'])
@@ -120,7 +122,7 @@ chapters = [chapter(1, row('서지 자료', 'OpenAlex 공개본', items(f'''
   - 두 수는 집단별 순증감임. 새로 들어오거나 빠진 개별 논문, 교신 표시 변경의 기여분은 이 비교로 분리할 수 없음.
 '''), 'caution', '<a href="analysis/q1-q3/tables/0_차이의_원인.csv" class="jump" download>주저자별 대조 ↓</a>')
     + table('자료와 판정 단위별 분모', ['자료', '분모', '판정 기준', '해당 논문'], [
-        ('<a href="index.html#overview">본문 · 기관 비교</a>', num(total('전체')), '상위 세 토픽에 비인접 쌍이 있음', num(total('융복합'))),
+        ('<a href="index.html#overview">본문 · 기관 비교</a>', num(total('전체')), '상위 세 토픽에 비인접 쌍이 있음', num(screened)),
         ('보관본 · 이전 집계', num(total('전체')), '1·2순위 분야가 다름', num(total('기존후보'))),
         ('재구성 · 이전 기준 적용', num(flow[-1][1]), '1·2순위 분야가 다름', num(rebuilt['후보(0.10)'])),
         ('재구성 · 이 페이지', num(flow[-1][1]), '26개 분야 중 둘 이상 관측', num(n_topics-int(sets[C26]['한 분야로 합쳐짐']))),
@@ -338,11 +340,11 @@ page = f'''<!doctype html>
   {csp}
   <title>방법론 · 분야 결합의 희소성과 피인용 | 융복합 연구지도</title>
   <meta name="description" content="국내 융복합 논문의 선정, 분야 결합의 드문 정도, 결합 분야 수의 정규화, 저자 수별 기준, 피인용 비교를 단계별로 정리한 방법론.">
-  <link rel="stylesheet" href="style.css?v=study4">
+  <link rel="stylesheet" href="style.css?v=online1">
   <script src="figures.js?v=distance1" defer></script>
   <script src="nav.js?v=note2" defer></script>
   <script src="methods.js?v=note2" defer></script>
-  <script src="lock.js?v=study4" defer></script>
+  <script src="lock.js?v=online1" defer></script>
 </head>
 <body>
 <!-- tools/build_methods.py로 만든 파일. 직접 고치지 않음. -->

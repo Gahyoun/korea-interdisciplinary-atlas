@@ -174,6 +174,7 @@ function saveNote(){
  link.search=location.search;
  const notes=[
   '# 대학과 연구소의 융복합 연구','',scope(),'',
+  '## 0. 융합의 뜻과 측정','',$('defText').textContent,'',mdTable('defSteps'),'',
   '## 초록과 인용 문헌으로 재판정','',list('summary'),'', $('evLead').textContent,'', $('evTrendHelp').textContent,'',mdTable('evTrendTable'),'','전체 범위의 단계별 판정','',mdTable('evCross'),'',
   $('evCoverage').textContent,'',$('evSteps').textContent,'',mdTable('evAnnual'),'',
   $('evOmitNote').textContent,'',mdTable('evOmitTable'),'',$('evDirection').textContent,'',

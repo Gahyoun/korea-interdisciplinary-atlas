@@ -2,7 +2,7 @@
   'use strict';
   // vault.js는 암호문만 담음. 창을 열 때 불러오고, 복호화는 이 브라우저 안에서만 함.
   const MARK = '\n\n## 기존 노트 원문\n\n';
-  let source = null;
+  const wait = {};
 
   function node(tag, text, cls) {
     const el = document.createElement(tag);
@@ -11,26 +11,24 @@
     return el;
   }
 
-  function loadVault() {
-    if (typeof window.NOTE_VAULT === 'string') return Promise.resolve(window.NOTE_VAULT);
-    source ??= new Promise((resolve, reject) => {
+  function load(src, name) {
+    if (window[name]) return Promise.resolve(window[name]);
+    return wait[name] ??= new Promise((resolve, reject) => {
       const script = node('script');
-      const fail = () => { source = null; script.remove(); reject(new Error('missing')); };
-      script.src = 'vault.js';
-      script.onload = () => typeof window.NOTE_VAULT === 'string' ? resolve(window.NOTE_VAULT) : fail();
+      const fail = () => { delete wait[name]; script.remove(); reject(new Error('missing')); };
+      script.src = src;
+      script.onload = () => window[name] ? resolve(window[name]) : fail();
       script.onerror = fail;
       document.head.append(script);
     });
-    return source;
   }
 
-  async function readVault(password, file) {
-    if (file && file.size > 32 * 1024 * 1024) throw new Error('size');
-    const encoded = file ? null : await loadVault();
+  async function readVault(password) {
+    const [encoded] = await Promise.all([load('vault.js?v=online1', 'NOTE_VAULT'), load('note-figures.js?v=online1', 'NOTE_FIGURES')]);
     const keyInput = new TextEncoder().encode(password);
     let plain;
     try {
-      const bytes = file ? new Uint8Array(await file.arrayBuffer()) : Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+      const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
       if (bytes.length <= 52 || new TextDecoder().decode(bytes.subarray(0, 8)) !== 'RNVAULT1') throw new Error('missing');
       const material = await crypto.subtle.importKey('raw', keyInput, 'PBKDF2', false, ['deriveKey']);
       const key = await crypto.subtle.deriveKey({
@@ -41,19 +39,27 @@
       }, key, bytes.subarray(36)));
       const docs = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(plain));
       if (!Array.isArray(docs) || !docs.length || !docs.every(x => typeof x === 'string')) throw new Error('format');
-      return docs;
+      // 마지막 항목이 JSON이면 그림과 판정 링크에 쓸 자료임.
+      const data = docs.at(-1).startsWith('{') ? JSON.parse(docs.pop()) : {};
+      return { docs, data };
     } finally {
       keyInput.fill(0);
       if (plain) plain.fill(0);
     }
   }
 
-  // 노트의 마크다운은 글자로만 옮김. HTML 해석, 외부 자원 불러오기는 하지 않음.
+  // 노트의 마크다운은 글자로만 옮김. HTML 해석, 외부 자원 불러오기는 하지 않음. 링크는 https 주소만 살림.
   function inline(el, text) {
-    for (const part of text.split(/(\*\*[^*]+\*\*|\x60[^\x60]+\x60)/)) {
+    for (const part of text.split(/(\*\*[^*]+\*\*|\x60[^\x60]+\x60|\[[^\]]+\]\(https:\/\/[^\s)]+\))/)) {
       if (/^\*\*.+\*\*$/.test(part)) el.append(node('b', part.slice(2, -2)));
       else if (/^\x60.+\x60$/.test(part)) el.append(node('code', part.slice(1, -1)));
-      else if (part) el.append(part);
+      else if (/^\[.+\]\(https:/.test(part)) {
+        const [, name, url] = part.match(/^\[(.+)\]\((.+)\)$/), link = node('a', name);
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        el.append(link);
+      } else if (part) el.append(part);
     }
     return el;
   }
@@ -77,7 +83,7 @@
     wrap.append(table);
     return wrap;
   }
-  function blocks(content) {
+  function blocks(content, data) {
     const out = document.createDocumentFragment();
     let lists = [], held = [], kind = '';
     const flush = () => {
@@ -91,6 +97,14 @@
       if (/^\s*\|/.test(line)) { lists = []; kind = 'table'; held.push(line); continue; }
       flush();
       if (fence) { lists = []; kind = 'code'; continue; }
+      const figure = line.match(/^\{\{(.+)\}\}$/);
+      if (figure) {
+        lists = [];
+        const box = node('div', undefined, 'nr-figure');
+        out.append(box);
+        window.NOTE_FIGURES[figure[1]]?.(box, data);
+        continue;
+      }
       const heading = line.match(/^(#{1,6})\s+(.+)/), item = line.match(/^(\s*)(?:[-*+]|\d+[.)])\s+(.*)/);
       if (heading) {
         lists = [];
@@ -113,12 +127,12 @@
     flush();
     return out;
   }
-  function render(panel, content) {
+  function render(panel, content, data) {
     const [body, before] = content.split(MARK);
-    panel.replaceChildren(blocks(body));
+    panel.replaceChildren(blocks(body, data));
     if (before) {
       const box = node('details');
-      box.append(node('summary', '이전 연구 노트 원문'), blocks(before));
+      box.append(node('summary', '이전 연구 노트 원문'), blocks(before, data));
       panel.append(box);
     }
     panel.scrollTop = 0;
@@ -147,23 +161,16 @@
     submit.type = 'submit';
     const status = node('p');
     status.setAttribute('role', 'status');
-    const local = node('details', undefined, 'nr-file');
-    const fileLabel = node('label', '암호화 파일 선택');
-    const file = node('input');
-    file.type = 'file';
-    file.accept = '.vault';
-    fileLabel.append(file);
-    local.append(node('summary', '이 기기의 최신 노트 열기 (.vault)'), fileLabel);
-    form.append(node('p', '파일을 선택하지 않으면 사이트 보관본이 열림. 파일과 암호는 이 브라우저에서만 처리함. 창을 닫으면 다시 잠김.'), local, label, submit, status);
+    form.append(node('p', '최신 노트가 사이트에 암호문으로 들어 있음. 암호만 넣으면 열림. 푸는 일은 이 브라우저 안에서만 하고, 창을 닫으면 다시 잠김.'), label, submit, status);
     if (!window.crypto?.subtle) {
       status.textContent = '이 브라우저에서는 노트를 열 수 없습니다. HTTPS 주소에서 다시 열어 주세요.';
       submit.disabled = true;
     }
     dialog.append(head, form);
     document.body.append(dialog);
-    let docs = null;
+    let docs = null, data = null;
     dialog.addEventListener('close', () => {
-      docs = null;
+      docs = data = null;
       pass.value = '';
       dialog.replaceChildren();
       dialog.remove();
@@ -175,13 +182,11 @@
       submit.disabled = true;
       status.textContent = '여는 중…';
       try {
-        const fromFile = Boolean(file.files.length);
-        const pending = readVault(pass.value, file.files[0]);
-        file.disabled = true;
+        const pending = readVault(pass.value);
         pass.value = '';
         const loaded = await pending;
         if (!dialog.open) return;
-        docs = loaded;
+        ({ docs, data } = loaded);
         const tabs = node('div', undefined, 'nr-tabs');
         tabs.setAttribute('role', 'tablist');
         tabs.setAttribute('aria-label', '문서 선택');
@@ -196,8 +201,7 @@
             tab.tabIndex = i === index ? 0 : -1;
           });
           panel.setAttribute('aria-labelledby', 'nr-tab-' + index);
-          render(panel, docs[index]);
-          if (!fromFile) panel.prepend(node('p', '기존 보관본 · 단일·인접 분야까지 포함한 연구비 비교가 들어 있음. 비인접 기준의 최신 분석은 기기에 보관한 파일에서 확인함.', 'nr-version'));
+          render(panel, docs[index], data);
           tabs.children[index].focus();
         };
         docs.forEach((doc, i) => {
@@ -220,10 +224,7 @@
         select(0);
       } catch (error) {
         if (!dialog.open) return;
-        file.disabled = false;
-        status.textContent = error.message === 'size' ? '32MB 이하의 노트 파일을 선택해 주세요.' : error.message === 'missing'
-          ? '암호화 노트를 찾을 수 없습니다. 파일을 확인해 주세요.'
-          : '암호 또는 노트 파일을 확인해 주세요.';
+        status.textContent = error.message === 'missing' ? '노트를 불러오지 못했습니다. 연결을 확인하고 다시 눌러 주세요.' : '암호가 맞지 않습니다. 다시 입력해 주세요.';
         submit.disabled = false;
         pass.focus();
       }

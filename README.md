@@ -1,6 +1,6 @@
 # 한국의 융복합 연구
 
-[연구 노트 읽기](https://gahyoun.github.io/korea-interdisciplinary-atlas/) · [계열별 연구비 비교](https://gahyoun.github.io/korea-interdisciplinary-atlas/funding.html) · [물리·반도체 판정 예시](https://gahyoun.github.io/korea-interdisciplinary-atlas/funding.html#rule)
+[연구 노트 읽기](https://gahyoun.github.io/korea-interdisciplinary-atlas/) · [0. 융합의 뜻과 측정](https://gahyoun.github.io/korea-interdisciplinary-atlas/#define) · [계열별 연구비 비교](https://gahyoun.github.io/korea-interdisciplinary-atlas/funding.html) · [물리·반도체 판정 예시](https://gahyoun.github.io/korea-interdisciplinary-atlas/funding.html#rule)
 
 ## 초록과 참고문헌으로 다시 확인한 융복합 후보
 
@@ -47,10 +47,11 @@
 - 한 논문에서 두 토픽의 순서를 바꿔도 조합은 한 건임. 상위 세 토픽에서 최종 검토를 통과한 쌍이 여러 개면 1·2, 1·3, 2·3순위 순으로 한 쌍만 남김. [과거 출현 빈도](https://gahyoun.github.io/korea-interdisciplinary-atlas/#priorView)는 1·2순위에서만 계산한 별도 기준임.
 - 토픽별 주저자 소속은 대표 쌍 중 순위가 앞선 토픽을 기준으로 집계하고 5편 이상인 토픽을 검색함. 개별 기관은 토픽별로 5편 이상인 상위 8곳만 표시함. 토픽명은 OpenAlex의 영어 표기를 따름.
 - 부록에서 연도·색인·주저자 조건을 선택하고 CSV를 내려받을 수 있음. 연도별 전체표는 항상 전체 조건 기준임.
-- 저장소를 내려받은 뒤 index.html을 열어 오프라인에서 이용 가능함. 공개 파일에는 집계에 사용한 개별 논문, 저자 ID 또는 암호가 포함되지 않음.
+- 모든 내용을 [사이트](https://gahyoun.github.io/korea-interdisciplinary-atlas/)에서 이용함. 따로 내려받거나 설치할 파일이 없음. 공개 파일에는 집계에 사용한 저자 ID나 암호가 포함되지 않음. 판정할 200편의 제목과 링크는 암호문으로만 들어 있음.
 - [방법론](https://gahyoun.github.io/korea-interdisciplinary-atlas/methods.html)에 데이터 처리와 계산 방법을 단계별로 정리함. 코드와 집계표는 [`analysis/methods`](analysis/methods/)에 있음. 본문의 집계와 달리 공개본에서 다시 구성한 895,493편을 사용함.
 - '독립분과별 분야 결합' 항목은 인접 분야도 포함하는 별도 분석임. 학과가 따로 있는 53개 분과를 비교함. 코드와 집계표는 [`analysis/disciplines`](analysis/disciplines/)에 있음. 방법론과 같은 895,493편을 사용하므로 분석 조건 변경이 적용되지 않음.
-- 비공개 노트에서 암호만 입력하면 사이트에 보관한 기존 암호문을 엶. 최신 노트는 기기에 보관한 `.vault` 파일을 선택한 뒤 암호를 입력함. 선택한 파일은 브라우저에서만 읽으며 내려받는 공개 Markdown에는 포함하지 않음.
+- 비공개 노트는 암호만 입력하면 최신본이 열림. 푸는 일은 브라우저 안에서만 하며 내려받는 공개 Markdown에는 포함하지 않음.
+- 200편 판정은 `judge.html`에서 함. 판정자는 비공개 노트에 있는 전용 링크로 열고, 답은 자신의 브라우저에만 저장됨. 마친 뒤 판정 코드를 담당자에게 보내면 합치기 화면에서 일치도와 가중 비중을 계산함. 판정표는 [`tools/build_sheet.py`](tools/build_sheet.py), 노트는 [`tools/embed_vault.py`](tools/embed_vault.py)로 암호문을 갱신함.
 - 본문 글꼴은 나눔고딕(SIL OFL 1.1, [라이선스](fonts/LICENSE))임.
 
 [OpenAlex](https://openalex.org/) · [Clarivate 저널 검색](https://mjl.clarivate.com/home) · 독립 연구 프로젝트
