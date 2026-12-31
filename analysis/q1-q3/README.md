@@ -174,6 +174,7 @@
     - `look.py`, `cols.py`, `meta.py`, `extract.py`, `extract2.py`, `extract3.py` 순서
     - 초록 유무는 `ABS=1`로 `extract2.py`를 한 번 더 실행해 얻음
     - `names.py`는 작업 폴더에서 실행함
+    - 피인용 지표는 `extract4.py`로 추출함. [`analysis/methods`](../methods/)의 계산에 사용함
   - 작업 폴더에서 `scripts/01_build.py`, `01b_aux.py`, `02_repro.py`부터 `09_review.py`까지 실행함
 - 결과
   - 집계표는 `tables/`에 저장됨
