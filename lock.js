@@ -24,7 +24,7 @@
   }
 
   async function readVault(password) {
-    const [encoded] = await Promise.all([load('vault.js?v=online1', 'NOTE_VAULT'), load('note-figures.js?v=online1', 'NOTE_FIGURES')]);
+    const [encoded] = await Promise.all([load('vault.js?v=amount1', 'NOTE_VAULT'), load('note-figures.js?v=online1', 'NOTE_FIGURES')]);
     const keyInput = new TextEncoder().encode(password);
     let plain;
     try {
