@@ -2,6 +2,12 @@
 
 [연구 노트 읽기](https://gahyoun.github.io/korea-interdisciplinary-atlas/) · [계열별 연구비 비교](https://gahyoun.github.io/korea-interdisciplinary-atlas/funding.html) · [물리·반도체 판정 예시](https://gahyoun.github.io/korea-interdisciplinary-atlas/funding.html#rule)
 
+[재분류와 연구비 요약](https://gahyoun.github.io/korea-interdisciplinary-atlas/#findings) · [기관 비교 조건별 계산표](analysis/funding/contrast.csv)
+
+- 같은 논문에서 융복합의 정의를 바꾸면 독립 연구소와 대학의 비중 차이는 +1.60%p에서 +0.24%p로 바뀜. 두 소속이 모두 있는 논문을 제외하면 +0.10%p임.
+- 같은 1순위 토픽과 연도를 맞추면 양쪽에 1편 이상인 비교에서 +0.07%p, 5편 이상에서 −0.14%p임. 공통으로 관측되는 토픽과 연도가 달라지므로 어느 한 유형이 일관되게 앞선다고 보기 어려움.
+- [독립분과 분석](analysis/disciplines/)은 인접 분야를 포함하는 별도 자료임. 학과명 연결 57.4%와 단과대학·병원 표기를 포함한 추정 74.9%를 구분함.
+
 2010~2025년 제1저자 또는 교신저자 본인이 한국 기관에 소속된 영문 논문을 대상으로 분야 결합과 소속을 기술함. 한국 국적, 공저자 한 명의 소속, 마지막 저자 위치는 주저자 선정의 대체 기준으로 쓰지 않음.
 
 - OpenAlex 보관본에서 한국 기관이 연결된 일반 논문·리뷰 1,714,283편을 출발점으로 삼음. 1,713,391편은 공개 API로 ID와 발행연도를 재대조함. 보관본의 토픽 분류를 고정하고 확인된 언어, 발행처와 저자별 소속, 교신 정보를 보완함. 원부 기준 철회·중복 제외.
@@ -28,7 +34,7 @@
 - 저장소를 내려받은 뒤 index.html을 열어 오프라인에서 이용 가능함. 공개 파일에는 집계에 사용한 개별 논문, 저자 ID 또는 암호가 포함되지 않음.
 - [방법론](https://gahyoun.github.io/korea-interdisciplinary-atlas/methods.html)에 데이터 처리와 계산 방법을 단계별로 정리함. 코드와 집계표는 [`analysis/methods`](analysis/methods/)에 있음. 본문의 집계와 달리 공개본에서 다시 구성한 895,493편을 사용함.
 - '독립분과별 분야 결합' 항목은 인접 분야도 포함하는 별도 분석임. 학과가 따로 있는 53개 분과를 비교함. 코드와 집계표는 [`analysis/disciplines`](analysis/disciplines/)에 있음. 방법론과 같은 895,493편을 사용하므로 분석 조건 변경이 적용되지 않음.
-- 비공개 노트는 암호만으로 엶. `python3 tools/embed_vault.py research.vault`로 만든 `vault.js`가 있을 때 열리며, 이 파일에는 암호문만 들어감. 누구나 암호문을 내려받아 암호를 추측해 볼 수 있으므로 길고 고유한 암호를 사용함.
+- 비공개 노트에서 암호만 입력하면 사이트에 보관한 기존 암호문을 엶. 최신 노트는 기기에 보관한 `.vault` 파일을 선택한 뒤 암호를 입력함. 선택한 파일은 브라우저에서만 읽으며 내려받는 공개 Markdown에는 포함하지 않음.
 - 본문 글꼴은 나눔고딕(SIL OFL 1.1, [라이선스](fonts/LICENSE))임.
 
 [OpenAlex](https://openalex.org/) · [Clarivate 저널 검색](https://mjl.clarivate.com/home) · 독립 연구 프로젝트

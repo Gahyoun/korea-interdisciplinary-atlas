@@ -24,12 +24,13 @@
     return source;
   }
 
-  async function readVault(password) {
-    const encoded = await loadVault();
+  async function readVault(password, file) {
+    if (file && file.size > 32 * 1024 * 1024) throw new Error('size');
+    const encoded = file ? null : await loadVault();
     const keyInput = new TextEncoder().encode(password);
     let plain;
     try {
-      const bytes = Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+      const bytes = file ? new Uint8Array(await file.arrayBuffer()) : Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
       if (bytes.length <= 52 || new TextDecoder().decode(bytes.subarray(0, 8)) !== 'RNVAULT1') throw new Error('missing');
       const material = await crypto.subtle.importKey('raw', keyInput, 'PBKDF2', false, ['deriveKey']);
       const key = await crypto.subtle.deriveKey({
@@ -146,7 +147,14 @@
     submit.type = 'submit';
     const status = node('p');
     status.setAttribute('role', 'status');
-    form.append(node('p', '암호는 이 브라우저에서만 사용함. 창을 닫으면 다시 잠김.'), label, submit, status);
+    const local = node('details', undefined, 'nr-file');
+    const fileLabel = node('label', '암호화 파일 선택');
+    const file = node('input');
+    file.type = 'file';
+    file.accept = '.vault';
+    fileLabel.append(file);
+    local.append(node('summary', '이 기기의 최신 노트 열기 (.vault)'), fileLabel);
+    form.append(node('p', '파일을 선택하지 않으면 사이트 보관본이 열림. 파일과 암호는 이 브라우저에서만 처리함. 창을 닫으면 다시 잠김.'), local, label, submit, status);
     if (!window.crypto?.subtle) {
       status.textContent = '이 브라우저에서는 노트를 열 수 없습니다. HTTPS 주소에서 다시 열어 주세요.';
       submit.disabled = true;
@@ -167,7 +175,9 @@
       submit.disabled = true;
       status.textContent = '여는 중…';
       try {
-        const pending = readVault(pass.value);
+        const fromFile = Boolean(file.files.length);
+        const pending = readVault(pass.value, file.files[0]);
+        file.disabled = true;
         pass.value = '';
         const loaded = await pending;
         if (!dialog.open) return;
@@ -187,6 +197,7 @@
           });
           panel.setAttribute('aria-labelledby', 'nr-tab-' + index);
           render(panel, docs[index]);
+          if (!fromFile) panel.prepend(node('p', '기존 보관본 · 단일·인접 분야까지 포함한 연구비 비교가 들어 있음. 비인접 기준의 최신 분석은 기기에 보관한 파일에서 확인함.', 'nr-version'));
           tabs.children[index].focus();
         };
         docs.forEach((doc, i) => {
@@ -209,9 +220,10 @@
         select(0);
       } catch (error) {
         if (!dialog.open) return;
-        status.textContent = error.message === 'missing'
-          ? '사이트에 등록된 비공개 노트를 찾지 못했습니다.'
-          : '암호가 맞지 않습니다. 다시 입력해 주세요.';
+        file.disabled = false;
+        status.textContent = error.message === 'size' ? '32MB 이하의 노트 파일을 선택해 주세요.' : error.message === 'missing'
+          ? '암호화 노트를 찾을 수 없습니다. 파일을 확인해 주세요.'
+          : '암호 또는 노트 파일을 확인해 주세요.';
         submit.disabled = false;
         pass.focus();
       }

@@ -310,3 +310,24 @@ cite{font-style:normal;font-weight:700}
  h2,h3,.tag{break-after:avoid}
  figure,tr,li,.row{break-inside:avoid}
 }
+
+/* Results shown here use fixed cohorts, independent of figure controls. */
+.brief-tables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3.6rem;margin-top:2.5rem}
+.brief-tables>div{min-width:0}
+.brief-tables h3{font-size:1.85rem;line-height:1.4}
+.brief-tables p,#fixedCompare>p{font-size:1.5rem;line-height:1.7;margin:1.2rem 0}
+.brief-tables a,#fixedCompare>a{font-size:1.42rem;color:var(--link);font-weight:700}
+.brief-tables table{margin:1.6rem 0;font-size:1.4rem;white-space:normal;font-variant-numeric:tabular-nums}
+.brief-tables th,.brief-tables td{padding:1.05rem .55rem;min-width:0;word-break:keep-all}
+.brief-tables thead th{background:none;border-top:1px solid var(--line);border-radius:0;color:var(--soft)}
+.brief-tables tbody th{font-weight:500}
+.brief-tables th:first-child{padding-left:0}
+.brief-tables tr>:last-child{padding-right:0}
+.brief-tables tbody td{white-space:nowrap}
+.note-reader .nr-file{font-size:1.3rem;color:var(--soft);min-width:0}
+.note-reader .nr-file label{padding-top:1.2rem;min-width:0}
+.note-reader .nr-file summary{font-size:1.35rem;padding:.4rem 0}
+.note-reader .nr-version{margin:0 0 1.8rem;color:var(--soft);font-size:1.35rem}
+@media (min-width:1101px){.brief-tables>div{display:grid;grid-template-rows:subgrid;grid-row:span 5;gap:0}.brief-tables table{align-self:start}}
+@media (max-width:1100px){.brief-tables{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:420px){.brief-tables table{font-size:1.28rem}.brief-tables th,.brief-tables td{padding:.9rem .28rem}}

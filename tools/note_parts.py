@@ -39,7 +39,7 @@ def row(title, note, body, cls='', jump=''):
 
 
 def verdict(found, naive, again, flip):
-    keys = ('발견', '순진한 해석', '다시 볼 해석', '뒤집히는 조건')
+    keys = ('관측 결과', '해석할 때 피할 단정', '대안 설명', '조건을 바꾼 결과')
     return ('<div class="verdict"><h3>결과</h3><dl>' + ''.join(f'<div><dt>{k}</dt><dd>{items(v)}</dd></div>'
             for k, v in zip(keys, (found, naive, again, flip))) + '</dl></div>')
 

@@ -81,4 +81,22 @@ for key, base, kind, *values in rows:
         if r["projects"] >= 10
         else r["median"] is None
     )
-print("검산 통과 · 325개 분야 쌍, 153개 분석 조건, 연구비 표 108행")
+contrasts = read("contrast.csv")
+assert len(contrasts) == 24
+assert len({tuple(row[:3]) for row in contrasts}) == len(contrasts)
+for rule in ("old_rule", "new_rule", "strict_rule"):
+    values = [row for row in contrasts if row[0] == rule]
+    assert len(values) == 8
+    for i in (3, 4):
+        assert int(values[0][i]) - int(values[1][i]) == 56018
+    for row in values:
+        assert abs(float(row[6]) - float(row[5]) - float(row[7])) < 0.00002
+    for key in ("field × year", "topic × year"):
+        keep = [row for row in values if row[1] == key]
+        assert [int(row[2]) for row in keep] == [1, 5, 10]
+        for i in (3, 4):
+            assert int(values[1][i]) >= int(keep[0][i]) >= int(keep[1][i]) >= int(keep[2][i])
+assert [float(row[7]) for row in contrasts if row[:2] == ["new_rule", "topic × year"]] == [
+    0.07185, -0.14478, -0.29439
+]
+print("검산 통과 · 325개 분야 쌍, 153개 분석 조건, 연구비 표 108행, 비교 조건 24행")

@@ -44,6 +44,7 @@
 공개 집계만으로 표와 홈페이지의 일치 여부를 확인할 수 있음. 저장소 최상위에서 실행함.
 
 ```sh
+python3 analysis/funding/contrast.py "$INPUT"
 python3 analysis/funding/verify.py
 ```
 
@@ -58,5 +59,12 @@ python3 analysis/funding/verify.py
 python3 analysis/funding/aggregate.py "$INPUT"
 python3 analysis/funding/home.py "$INPUT"
 python3 analysis/funding/check_case.py "$INPUT" "$OPENALEX_DB"
+python3 analysis/funding/contrast.py "$INPUT"
 python3 analysis/funding/verify.py
 ```
+
+## 대학과 독립 연구소의 비교 조건
+
+- `contrast.py`는 같은 875,085편에서 기존 상위 두 토픽의 분야 결합(`old_rule`), 비인접 기준(`new_rule`), 점수 0.20 기준(`strict_rule`)을 비교함. `cohort.parquet`, `lead.parquet`, `all-insts.csv`를 추가로 사용함.
+- `contrast.csv`의 첫 두 행은 각 정의에서 중복 소속을 포함하거나 제외한 원비율임. 나머지는 중복 56,018편을 빼고 1순위 분야 또는 토픽과 발행 연도가 같은 칸만 비교함.
+- 대학과 독립 연구소가 각각 최소 편수를 충족하는 칸에서 연구소 편수를 가중치로 두 집단의 비율을 각각 평균함. 편수는 가중 전 관측치임. 차이는 반올림 전 연구소 비율에서 대학 비율을 뺀 퍼센트포인트임. 편수 조건에 따라 비교 대상 자체가 달라짐.

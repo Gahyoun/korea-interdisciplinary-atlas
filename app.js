@@ -190,7 +190,11 @@ function saveNote(){
   const [head,...rows]=[...$(id).querySelectorAll('tr')].map(tr=>[...tr.cells].map(c=>c.textContent.trim().replaceAll('|','\\|')));
   return [head,head.map((_,i)=>i?'---:':'---'),...rows].map(r=>'| '+r.join(' | ')+' |').join('\n');
  };
- const list=id=>[...$(id).children].map(li=>'- '+li.textContent).join('\n');
+ const list=(id,depth=0)=>[...(typeof id==="string"?$(id):id).children].map(li=>{
+  const head=[...li.childNodes].filter(el=>el.nodeName!=='UL').map(el=>el.textContent).join('').trim();
+  const sub=li.querySelector(':scope > ul');
+  return '  '.repeat(depth)+'- '+head+(sub?'\n'+list(sub,depth+1):'');
+ }).join('\n');
  const equation=key=>'$$\n'+document.querySelector('[data-formula="'+key+'"]').dataset.tex+'\n$$\n';
  const link=new URL('https://gahyoun.github.io/korea-interdisciplinary-atlas/');
  link.search=location.search;
@@ -213,6 +217,13 @@ function saveNote(){
   '- '+$('topicNote').textContent,'- '+$('case').textContent,'',
   '## 연도별 기관 비교','','2010–2025년 전 기간에 선택한 저널 색인과 저자 조건을 적용함. 대학·연구소 모두에 해당하는 논문은 '+compareName()+'함.','',
   mdTable('trendTable'),'',
+  '## 전 기간 고정 비교 · 선택한 필터와 별도','',
+  ...['ruleBrief','fundBrief'].flatMap(id=>[
+   '### '+$(id).querySelector('h3').textContent,'',$(id).querySelector('p').textContent,'',
+   mdTable(id),'',$(id).querySelector('p:last-of-type').textContent,''
+  ]),
+  '### 대학과 독립 연구소 · 2010–2025년','',$('fixedCompare').querySelector('p').textContent,'',
+  mdTable('fixedCompare'),'','집단별 최소 편수를 바꾸면 비교에 남는 토픽과 연도도 달라짐. 기관 유형의 효과로 해석하기 어려움.','',
   '## 자료와 판정 기준','','- '+$('definition').textContent.replace('관측 범위 확인',''),'- '+$('coverageNote').textContent,'- '+$('scope').textContent,'',
   '[같은 분석 조건으로 열기]('+link.toString()+')',''
  ];
