@@ -1,0 +1,407 @@
+#!/usr/bin/env python3
+"""방법론 페이지(methods.html)를 만듦. 표와 본문의 수치는 analysis/methods/7_결과표에서 읽음.
+
+사용법: pip install latex2mathml && python3 tools/build_methods.py
+"""
+import csv
+import json
+import re
+from pathlib import Path
+
+from latex2mathml.converter import convert
+
+ROOT = Path(__file__).resolve().parent.parent
+TABLES = ROOT / 'analysis/methods/7_결과표'
+C26, C41, C252 = '26개 분야', '공학만 나눔 41개', '세부분야 252개'
+NAME = {C26: '26개 분야', C41: '공학 세분 41개', C252: '252개 세부분야'}
+
+
+def read(name):
+    with open(TABLES / f'{name}.csv', encoding='utf-8-sig', newline='') as f:
+        return list(csv.DictReader(f))
+
+
+def num(x):
+    return f'{int(x):,}'
+
+
+def dec(x, d=2, sign=False):
+    v = round(float(x), d)
+    return ('+' if sign and v > 0 else '−' if v < 0 else '') + f'{abs(v):.{d}f}'
+
+
+def tex(source):
+    return f'<div data-formula="">{convert(source, display="block")}</div>'
+
+
+def table(label, heads, rows, wide=False):
+    th = ''.join(f'<th scope="col">{h}</th>' for h in heads)
+    body = ''.join('<tr><th scope="row">' + str(r[0]) + '</th>' + ''.join(f'<td>{c}</td>' for c in r[1:]) + '</tr>' for r in rows)
+    return (f'<div class="scroll" tabindex="0" role="region" aria-label="{label}"><table{" class=wide" if wide else ""}>'
+            f'<thead><tr>{th}</tr></thead><tbody>{body}</tbody></table></div>')
+
+
+def items(text):
+    """들여쓰기 두 칸을 한 단계로 하는 목록을 ul로 바꿈."""
+    out, depth = [], -1
+    for line in text.strip('\n').split('\n'):
+        d = (len(line) - len(line.lstrip())) // 2
+        body = line.strip().removeprefix('- ')
+        if d > depth:
+            assert d == depth + 1, line
+            out.append('<ul class="items">' if d == 0 else '<ul>')
+        else:
+            out.append('</li>' + '</ul></li>' * (depth - d))
+        out.append('<li>' + body)
+        depth = d
+    return ''.join(out) + '</li>' + '</ul></li>' * depth + '</ul>'
+
+
+def row(title, note, body, cls='', jump=''):
+    return (f'<div class="row{" " + cls if cls else ""}"><div class="name"><h3>{title}</h3>{f"<p>{note}</p>" if note else ""}</div>'
+            f'<div>{body}</div>{jump}</div>')
+
+
+def verdict(found, naive, again, flip):
+    keys = ('발견', '순진한 해석', '다시 볼 해석', '뒤집히는 조건')
+    return ('<div class="verdict"><h3>결과</h3><dl>' + ''.join(f'<div><dt>{k}</dt><dd>{items(v)}</dd></div>'
+            for k, v in zip(keys, (found, naive, again, flip))) + '</dl></div>')
+
+
+def details(id_, title, body):
+    return f'<details id="{id_}"><summary>{title}</summary>{body}</details>'
+
+
+def csv_link(name, label):
+    return f'<a href="analysis/methods/7_결과표/{name}.csv" download>{label}</a>'
+
+
+# ---- 값 ----
+flow = [(r['단계'], int(r['남은 문헌'])) for r in read('표1_분석대상_선정')]
+sets = {r['분류']: r for r in read('표2_결합한_분야_수')}
+info = {(r['분류'], r['결합 분야 수 k'], r['토픽 점수 하한']): r for r in read('표3_정보량')}
+team = [r for r in read('표4_저자수별_기준')]
+base = {(r['분류'], r['k'], r['저자 수']): r for r in team}
+cite = {(r['분류'], r['k'], r['피인용 기준']): r for r in read('표5_피인용_비교') if r['비교'] == '저자 수 안 상위 5%'}
+runs_all = read('부표3_기준을_바꾼_결과')
+runs = {c: [r for r in runs_all if r['분류'] == c and r['비교'] == '저자 수 안 상위 5%' and r['피인용 기준'] == '상위 10%'] for c in NAME}
+solo = [float(r['차이 %p']) for r in runs_all if r['비교'].startswith('1인')]
+assert flow[-1][1] == 895493 and len(solo) == 27 and max(solo) < 0 and all(len(v) == 9 for v in runs.values())
+above = {c: sum(float(r['95% 하한']) > 0 for r in v) for c, v in runs.items()}
+span = {c: (min(float(r['차이 %p']) for r in v), max(float(r['차이 %p']) for r in v)) for c, v in runs.items()}
+assert above == {C26: 9, C41: 3, C252: 0} and all(float(r['95% 상한']) > 0 for r in runs[C252])
+norm = lambda c, k, thr='0.1': info[c, k, thr]['보정한 T/(k-1)']
+raw = lambda c, k: info[c, k, '0.1']['정보량 T(비트)']
+only3 = 100 * float(info[C26, '3', '0.1']['보정한 셋 고유']) / float(info[C26, '3', '0.1']['보정한 T'])
+b1, b8, b26 = (base[C252, '2', t] for t in ('1', '8–10', '26 이상'))
+gap = float(b8['기준 s']) - float(b1['기준 s'])
+gap2 = float(b8['분야·연도 평균과의 차이']) - float(b1['분야·연도 평균과의 차이'])
+def ci(r, d=1):
+    return f"{dec(r['차이 %p'], d, True)}%p(95% {dec(r['95% 하한'], d, True)}~{dec(r['95% 상한'], d, True)})"
+def cell(r, d=1):
+    return f"{dec(r['차이 %p'], d, True)} ({dec(r['95% 하한'], d, True)}, {dec(r['95% 상한'], d, True)})"
+c26, c252, t10, t1 = cite[C26, '2', '상위 10%'], cite[C252, '2', '상위 10%'], cite[C26, '3', '상위 10%'], cite[C26, '3', '상위 1%']
+
+# ---- 본문 ----
+stages = [
+    ('source', '자료', 'OpenAlex 공개본에서 국내 기관 소속 저자가 있는 문헌을 추출함', num(flow[1][1]), '건'),
+    ('population', '분석 대상', '영문 · 국내 주저자 · SCIE와 SSCI', num(flow[-1][1]), '편'),
+    ('fields', '결합한 분야', '점수 0.10 이상인 토픽이 둘 이상', '220,081', '편'),
+    ('surprisal', '드문 정도', '관측 편수를 기대 편수와 비교해 비트로 나타냄', '', ''),
+    ('normalize', '결합 분야 수의 정규화', '두 분야 결합과 세 분야 결합을 같은 눈금으로 바꿈', '', ''),
+    ('scale', '저자 수별 기준', '저자 수가 비슷한 논문의 평균에서 벌어진 폭을 잼', '', ''),
+    ('citation', '피인용 비교', '분야, 연도, 저자 수를 맞추고 기준을 27번 바꿈', '', ''),
+    ('reproduce', '한계와 재현', '코드, 집계표, 기준을 바꾼 기록', '', ''),
+]
+pipeline = '<ol class="pipeline">' + ''.join(
+    f'<li><a href="#{i}"><b>{t}</b><span>{d}</span>{f"<strong>{n}<small>{u}</small></strong>" if n else ""}</a></li>' for i, t, d, n, u in stages) + '</ol>'
+props = [('자료', 'OpenAlex 2026년 10월 14일 공개본'), ('기간', '2010–2025년 발행'), ('분석 대상', f'논문 {num(flow[-1][1])}편'),
+         ('주저자', '국내 기관에 소속된 제1저자 또는 교신저자'), ('연구 규모', '논문 한 편의 저자 수'), ('갱신', '2026년 12월 31일')]
+
+
+def chapter(n, body):
+    id_, title = stages[n - 1][:2]
+    return f'<section id="{id_}" class="chapter"><p class="tag">{n:02d} · 방법론</p><h2>{title}</h2>{body}</section>'
+
+
+top = flow[1][1]
+flow_rows = [(a, num(b), '' if i == 0 else num(flow[i - 1][1] - b),
+              '' if i == 0 else f'<span class="bar" style="--w:{100 * b / top:.1f}%"></span>') for i, (a, b) in enumerate(flow)]
+
+chapters = [chapter(1, row('서지 자료', 'OpenAlex 공개본', items(f'''
+- 문헌 {num(flow[0][1])}건을 모두 읽음. 표본을 뽑지 않음.
+- 2010–2025년에 발행되고 국내 기관에 소속된 저자가 한 명 이상인 문헌 {num(flow[1][1])}건을 추출함.
+  - 발행 연도, 언어, 문헌 유형, 철회 여부, 출처를 사용함.
+  - 저자의 순서, 교신저자 표시, 저자별 소속 기관을 사용함.
+  - 토픽과 토픽 점수, 피인용 지표를 사용함.
+''')) + row('학술지 목록', 'SCIE · SSCI', items('''
+- 논문의 발행 연도와 같은 해의 목록에서 ISSN으로 등재 여부를 확인함.
+  - 2010–2025년 목록의 고유 ISSN은 24,768개임. 인쇄판과 전자판 ISSN이 함께 들어 있음.
+- 2011–2013년 SCIE와 2017·2018·2020년 SSCI는 일부 학술지만 담긴 목록임.
+'''), jump='<a href="coverage.csv" class="jump" download>목록 출처 ↓</a>') + row('노트 본문과 다른 자료', '875,085편과 895,493편', items('''
+- 이 방법론의 수치는 공개본에서 다시 구성한 895,493편으로 계산함. 노트 01~07의 집계는 875,085편임.
+  - 같은 선정 규칙을 적용했으나 20,408편(2.3%) 더 많음. 늘어난 논문이 무엇인지는 확인하지 못함.
+  - 두 자료에서 구한 325개 분야 조합의 드문 정도는 상관계수 0.94로 비슷함.
+'''), 'caution')),
+
+chapter(2, '<p class="lead">아래 순서로 조건을 하나씩 적용하고, 단계마다 제외한 편수를 남김.</p>'
+    + table('분석 대상을 고른 단계별 편수', ['단계', '남은 문헌', '제외한 문헌', '추출한 문헌 대비'], flow_rows, True)
+    + row('주저자', '제1저자 또는 교신저자', items('''
+- 해당 저자 본인의 소속에 국내 기관이 있을 때만 인정함. 공저자의 소속은 적용하지 않음.
+  - 국내 제1저자 835,318편, 국내 교신저자 695,333편, 두 조건을 모두 충족한 논문 635,158편임.
+- 교신저자 표시가 있는 논문은 712,538편(79.6%)임. 표시가 없으면 제1저자만으로 판정함.
+''')) + row('색인과 유형', '중복 제거', items('''
+- SCIE 862,284편, SSCI 63,798편임. 30,589편은 두 색인에 모두 들어 있어 한 번만 셈.
+- 논문(article) 888,501편, 리뷰(review) 6,992편임.
+'''))),
+
+chapter(3, row('세는 방법', '토픽에서 분야의 집합으로', items('''
+- OpenAlex는 문헌마다 토픽을 최대 세 개 부여하고 0–1 사이의 점수를 매김.
+- 점수가 0.10 이상인 토픽만 사용함.
+  - 둘 이상인 논문은 220,081편(24.6%), 셋인 논문은 45,672편(5.1%)임.
+- 같은 분야에 속한 토픽은 하나로 합침. 남은 분야의 집합을 <i>A</i>, 그 수를 <i>k</i>로 둠.
+  - <i>k</i> = 1이면 한 분야의 연구로 보고, <i>k</i>가 2와 3인 논문을 분석함.
+''')) + row('분류 세 가지', '분야를 나누는 폭', items('''
+- <b>252개 세부분야</b>는 두 분야 결합의 기본 분류임.
+- <b>26개 분야</b>는 두 분야와 세 분야의 결합을 비교할 때 사용함.
+- <b>공학 세분 41개</b>는 26개 분야 중 공학만 16개 세부분야로 나눈 분류임.
+  - 공학이 지나치게 넓게 묶여 생기는 영향을 확인하는 데 사용함.
+''')) + table('분류별 결합 논문 수', ['분류', '한 분야', '두 분야 결합', '세 분야 결합', '판정 가능(둘)', '판정 가능(셋)'],
+    [(NAME[c], num(sets[c]['한 분야로 합쳐짐']), num(sets[c]['둘']), num(sets[c]['셋']), sets[c]['둘 중 기대 5편 이상 조합에 든 비율 %'] + '%', sets[c]['셋 중 같은 비율 %'] + '%') for c in (C252, C41, C26)])
+    + '<p class="fine">토픽 점수가 0.10 이상인 토픽이 둘 이상인 220,081편을 나눈 것임. 판정 가능은 기대 편수가 5편 이상인 조합에 든 논문의 비율임.</p>'),
+
+chapter(4, row('기대 편수', '무작위로 만났다면', items('''
+- 각 분야가 결합 논문에 등장한 횟수는 그대로 두고, 분야끼리는 무작위로 만난다고 가정함.
+''') + tex(r'E_A=\prod_{i\in A} w_i,\quad \sum_{A\ni i}E_A=n_i') + items('''
+- <i>n<sub>i</sub></i>는 분야 <i>i</i>가 등장한 논문 수임. <i>w<sub>i</sub></i>는 둘째 식을 충족하도록 반복 계산으로 구함.
+  - 결합한 분야 수 <i>k</i>마다 따로 계산함.
+  - 같은 분야가 두 번 들어간 조합은 처음부터 제외함.
+''')) + row('surprisal', '단위 비트', items('''
+- 관측 편수 <i>O<sub>A</sub></i>가 기대 편수보다 적을수록 값이 커짐.
+''') + tex(r's(A)=-\frac{1}{k-1}\log_2\frac{O_A+5}{E_A+5}') + items('''
+- 0이면 기대한 만큼, 양수면 기대보다 드물게, 음수면 기대보다 자주 나타난 조합임.
+  - 26개 분야의 공학–의학은 기대 7,628편, 관측 3,027편으로 +1.33비트임.
+  - 공학–재료과학은 기대 4,192편, 관측 12,136편으로 −1.53비트임.
+- 5를 더하는 것은 편수가 적은 조합의 값이 지나치게 커지는 일을 막기 위함임.
+- 조합의 드문 정도이며, 연구의 질이나 독창성을 직접 나타내지 않음.
+''')) + row('판정할 수 있는 조합', '두 조건 모두 충족', items('''
+- 기대 편수가 5편 미만이면 관측이 없더라도 드물다고 판정하지 않음.
+- 관측 편수가 우연히 나올 수 있는 범위보다 적을 때만 드문 조합으로 봄.
+  - 기대 편수를 평균으로 하는 포아송 분포의 하위 2.5% 분위수를 경계로 삼음.
+'''))),
+
+chapter(5, row('정규화가 필요한 까닭', '둘과 셋은 눈금이 다름', items('''
+- 결합하는 분야가 늘면 가능한 조합과 정보량이 함께 늘어남.
+  - 가능한 조합은 26개 분야에서 둘일 때 325개, 셋일 때 2,600개임.
+- 조합에 비해 논문이 적으면 무작위로 만나도 정보량이 0보다 크게 나옴.
+''')) + row('계산', '우연한 몫을 빼고 나눔', tex(r'T_k=\sum_A \frac{O_A}{N_k}\log_2\frac{O_A}{E_A},\quad \hat T_k=\frac{T_k-b_k}{k-1}') + items('''
+- <i>T<sub>k</sub></i>는 실제 조합이 무작위 만남에서 벗어난 정도를 나타내는 정보량임(총상관).
+- <i>b<sub>k</sub></i>는 우연한 몫임. 기대 모형에서 같은 편수를 반복해 뽑아 추정함.
+  - 26개와 41개 분류의 세 분야 결합에는 두 분야씩의 동시 출현 횟수까지 고정한 모형을 사용함.
+- <i>k</i> − 1로 나누면 분야를 하나 더할 때마다 붙는 정보량이 됨.
+''')) + '<figure><div id="normPlot"></div><figcaption><b>그림 1. 정규화 전과 후의 정보량.</b> 252개 세부분야의 세 분야 결합은 정보량의 대부분이 우연한 몫이어서 그림에서 제외함.</figcaption></figure>'
+    + details('normTable', '그림 1의 원표',
+        table('결합한 분야 수에 따른 정보량', ['분류', '<i>k</i>', '논문', '정보량', '우연한 몫', '보정한 정보량', '정규화한 값'],
+              [(NAME[c], k, num(info[c, k, '0.1']['논문']), dec(raw(c, k), 3), dec(info[c, k, '0.1']['뺀 우연 몫'], 3), dec(info[c, k, '0.1']['보정한 T'], 3),
+                dec(norm(c, k), 3) if (c, k) != (C252, '3') else '해석하지 않음') for c in (C26, C41, C252) for k in '23'])
+        + '<p class="fine">단위는 비트임. 토픽 점수 0.10 이상을 기준으로 함.</p>')
+    + verdict(f'''
+- 26개 분야의 정보량은 두 분야 결합({num(info[C26, '2', '0.1']['논문'])}편)이 {dec(raw(C26, '2'))}비트, 세 분야 결합({num(info[C26, '3', '0.1']['논문'])}편)이 {dec(raw(C26, '3'))}비트임.
+- 정규화하면 {dec(norm(C26, '2'), 3)}비트와 {dec(norm(C26, '3'), 3)}비트임.
+''', '''
+- 세 분야를 결합할 때 특정 분야끼리 만나는 경향이 두 배 강해짐.
+''', f'''
+- 분야를 하나 더할 때마다 붙는 정보량은 거의 같음.
+- 셋이 함께여야만 생기는 몫은 보정한 정보량의 {only3:.0f}%임. 나머지는 두 분야씩의 관계로 설명됨.
+''', f'''
+- 토픽 점수 하한을 0.20으로 올리면 {dec(norm(C26, '2', '0.2'))}비트와 {dec(norm(C26, '3', '0.2'))}비트로 벌어짐. 세 분야 결합이 {num(info[C26, '3', '0.2']['논문'])}편뿐이어서, 더 많은 논문에서도 차이가 유지되면 결론이 바뀜.
+''')),
+
+chapter(6, row('연구 규모', '논문 한 편의 저자 수', items('''
+- 저자 수의 중앙값은 5명, 사분위 범위는 3–7명임.
+- 1, 2, 3, 4, 5, 6–7, 8–10, 11–15, 16–25, 26명 이상의 열 구간으로 나눔.
+  - 세 분야 결합은 논문이 적어 16명 이상을 한 구간으로 합침.
+''')) + row('기준과 격차', '같은 규모에서 벌어진 폭', items('''
+- <i>k</i>와 저자 수 구간 <i>g</i>가 같은 논문의 평균 surprisal을 기준값 <i>μ<sub>k,g</sub></i>로 정함.
+''') + tex(r'\Delta_p=s(A_p)-\mu_{k,g(p)}') + items('''
+- <i>Δ<sub>p</sub></i>가 0보다 크면 같은 규모의 논문보다 드문 결합임.
+  - <i>k</i>가 같은 논문끼리만 비교함. 5를 더하는 보정이 세 분야 결합에 더 크게 작용하기 때문임.
+''')) + row('드문 결합', '두 조건 모두 충족', items('''
+- 같은 <i>k</i>와 저자 수 구간 안에서 surprisal이 상위 5%에 듦.
+- 조합이 <a href="#surprisal">드문 정도</a>에서 정한 판정 조건을 충족함.
+''')) + row('구성 맞춤과 우연 폭', '분야 · 발행 연도', items('''
+- 저자 수에 따라 분야와 발행 연도의 구성이 다름. 1순위 토픽의 분야와 발행 연도가 같은 논문의 평균과 비교한 차이를 함께 구함.
+- 우연 폭은 분야와 연도 안에서 저자 수를 200번 섞어 구한 95% 범위임.
+''')) + '<figure><div id="teamPlot"></div><figcaption><b>그림 2. 저자 수별 기준값과 전체 평균의 차이.</b> 252개 세부분야의 두 분야 결합을 기준으로 함. 0보다 크면 전체 평균보다 드문 조합이 많음.</figcaption></figure>'
+    + details('teamTable', '그림 2의 원표', table('저자 수별 기준값', ['저자 수', '전체 논문', '두 분야 결합', '비율(%)', '기준값', '분야·연도를 맞춘 차이', '우연 폭(95%)'],
+        [(r['저자 수'], num(r['전체 논문']), num(r['k개 결합 논문']), dec(r['비율 %'], 1), dec(r['기준 s']), dec(r['분야·연도 평균과의 차이'], 2, True) if r['우연 폭 하한'] else '—',
+          f"{dec(r['우연 폭 하한'])}~{dec(r['우연 폭 상한'], 2, True)}" if r['우연 폭 하한'] else '—') for r in team if r['분류'] == C252 and r['k'] == '2'])
+        + '<p class="fine">기준값과 차이의 단위는 비트임.</p>')
+    + verdict(f'''
+- 252개 세부분야에서 두 분야 결합의 기준값은 저자 1명일 때 {dec(b1['기준 s'])}비트({num(b1['k개 결합 논문'])}편), 8–10명일 때 {dec(b8['기준 s'])}비트({num(b8['k개 결합 논문'])}편)임.
+''', '''
+- 여럿이 쓴 논문일수록 더 낯선 분야를 결합함.
+''', f'''
+- 분야와 연도를 맞추면 두 집단의 차이가 {gap:.2f}비트에서 {gap2:.2f}비트로 줄어듦. 차이의 대부분은 분야와 연도의 구성으로 설명됨.
+- 남은 차이는 우연 폭보다 크지만 저자 수에 따라 계속 커지지 않음.
+  - 저자 26명 이상은 맞춘 뒤에도 {dec(b26['분야·연도 평균과의 차이'])}비트로 낮음({num(b26['k개 결합 논문'])}편).
+  - 세 분야 결합에서는 일정한 방향이 나타나지 않음.
+- 분류, 점수 하한, 보정값을 바꾼 27번 모두 저자 1명의 기준값이 6–10명보다 {abs(max(solo)):.2f}~{abs(min(solo)):.2f}비트 낮음.
+''', f'''
+- 1순위 분야보다 좁은 세부분야까지 맞췄을 때 {gap2:.2f}비트의 차이가 사라지면 결론이 바뀜.
+''')),
+
+chapter(7, row('비교 집단', '드문 결합과 흔한 결합', items('''
+- 2010–2023년 논문(article)만 사용함.
+  - 2024년 이후 논문은 피인용 기간이 짧음. 리뷰는 인용 양상이 달라 제외함.
+- 드문 결합을, 같은 저자 수 구간에서 surprisal이 하위 절반인 흔한 결합과 비교함.
+''')) + row('피인용 지표', '상위 10% · 상위 1%', items('''
+- OpenAlex가 전 세계 문헌을 세부분야, 발행 연도, 문헌 유형별로 나누어 계산한 백분위를 사용함.
+''')) + row('구성 맞춤', '분야 · 연도 · 저자 수', items('''
+- 1순위 분야, 발행 연도, 저자 수 구간이 같은 논문끼리 비교함.
+  - 흔한 결합의 비율을 드문 결합의 구성에 맞추어 가중 평균함.
+- 95% 구간은 정규 근사로 구함.
+''')) + '<figure><div id="citePlot"></div><figcaption><b>그림 3. 피인용 상위 10% 비율의 차이(드문 결합 − 흔한 결합).</b> 두 분야 결합을 분류마다 아홉 번 다시 계산함. 가로선은 95% 구간, 채운 점은 본문의 기준(점수 0.10, 보정값 5)임.</figcaption></figure>'
+    + details('citeTable', '본문 기준의 비교표', table('드문 결합과 흔한 결합의 피인용', ['분류', '<i>k</i>', '드문 결합', '드문 결합의 상위 10%', '흔한 결합의 상위 10%', '상위 10% 차이', '상위 1% 차이'],
+        [(NAME[c], k, num(cite[c, k, '상위 10%']['대상 논문']) + '편', dec(cite[c, k, '상위 10%']['맞춘 대상 %'], 1) + '%', dec(cite[c, k, '상위 10%']['맞춘 비교 %'], 1) + '%',
+          cell(cite[c, k, '상위 10%']), cell(cite[c, k, '상위 1%'], 2)) for c, k in ((C26, '2'), (C41, '2'), (C252, '2'), (C26, '3'), (C41, '3'))])
+        + '<p class="fine">252개 세부분야의 세 분야 결합은 판정 가능한 논문이 1.5%여서 제외함. 차이의 단위는 %p, 괄호 안은 95% 구간임.</p>')
+    + details('runTable', '기준을 바꾼 27번의 원표', table('기준을 바꾼 27번의 피인용 차이', ['분류', '점수 하한', '보정값', '드문 결합', '상위 10% 차이'],
+        [(NAME[c], f"{float(r['토픽 점수 하한']):.2f}", r['보정값'], num(r['대상 논문']) + '편', cell(r)) for c in (C26, C41, C252) for r in runs[c]]) + '<p class="fine">차이의 단위는 %p, 괄호 안은 95% 구간임.</p>')
+    + verdict(f'''
+- 피인용 상위 10% 비율은 26개 분야 기준으로 드문 결합 {dec(c26['맞춘 대상 %'], 1)}%, 흔한 결합 {dec(c26['맞춘 비교 %'], 1)}%임. 차이는 {ci(c26)}, 드문 결합은 {num(c26['대상 논문'])}편임.
+- 252개 세부분야 기준으로는 {dec(c252['맞춘 대상 %'], 1)}%와 {dec(c252['맞춘 비교 %'], 1)}%임. 차이는 {ci(c252)}, 드문 결합은 {num(c252['대상 논문'])}편임.
+- 26개 분야의 세 분야 결합({num(t10['대상 논문'])}편)은 상위 10%에서 {dec(t10['차이 %p'], 1, True)}%p, 상위 1%에서 {dec(t1['차이 %p'], 2)}%p로 방향이 엇갈림.
+''', '''
+- 드문 결합이 더 많이 인용됨.
+''', f'''
+- 분야를 넓게 묶을 때만 일관되게 나타남. 분류 단위와 무관한 결과로 보기 어려움.
+  - 26개 분야는 아홉 번 모두 95% 구간이 0보다 높음({dec(span[C26][0], 1, True)}~{dec(span[C26][1], 1, True)}%p).
+  - 공학 세분 41개는 아홉 번 중 {above[C41]}번만 0보다 높음.
+  - 252개 세부분야는 아홉 번 모두 95% 구간에 0이 포함됨.
+''', '''
+- 252개 세부분야에서도 95% 구간이 0보다 높게 나오면 결론이 바뀜.
+- 학술지와 저자의 경력까지 맞췄을 때 26개 분야의 차이가 사라지면, 이 차이는 구성에서 비롯한 것으로 보아야 함.
+''')),
+
+chapter(8, row('한계', '해석에 앞서', items('''
+- 토픽은 OpenAlex가 자동으로 부여한 값임. 잘못 부여된 토픽이 드문 결합으로 나타날 수 있음.
+- 토픽이 최대 세 개이므로 네 분야 이상의 결합은 관측하지 못함.
+- 학술지 목록이 완전하지 않은 해가 있어 연도별 총편수를 직접 비교하지 않음.
+- 피인용 비교에서 학술지와 저자의 경력은 맞추지 않음. 결과는 연관이며 인과관계를 뜻하지 않음.
+- 95% 구간은 논문이 서로 독립이라고 가정함. 같은 연구팀의 논문이 함께 들어 있어 실제 불확실성은 더 클 수 있음.
+'''), 'caution') + row('재현 확인', '두 번 다시 계산함', items('''
+- 추출한 자료에서 출발해 서로 다른 폴더에서 두 번 계산함. 집계표 여덟 개와 논문별 값이 모두 같음.
+- Python 3.13.18, DuckDB 2.0.1, NumPy 2.5.3, SciPy 1.18.1, PyArrow 27.0.0을 사용함.
+  - 난수의 초깃값과 논문의 순서를 고정함.
+''')) + row('코드와 집계표', '개별 논문은 공개하지 않음', '<div class="sources">'
+    '<a href="https://github.com/Gahyoun/korea-interdisciplinary-atlas/tree/main/analysis/q1-q3/scripts">추출과 분석 대상 코드</a>'
+    '<a href="https://github.com/Gahyoun/korea-interdisciplinary-atlas/tree/main/analysis/methods">정규화와 비교 코드</a>'
+    + csv_link('표1_분석대상_선정', '분석 대상 (.csv)') + csv_link('표2_결합한_분야_수', '결합한 분야 수 (.csv)') + csv_link('표3_정보량', '정보량 (.csv)')
+    + csv_link('표4_저자수별_기준', '저자 수별 기준 (.csv)') + csv_link('표5_피인용_비교', '피인용 비교 (.csv)') + csv_link('부표3_기준을_바꾼_결과', '기준을 바꾼 결과 (.csv)') + '</div>')
+    + details('changes', '계산 과정에서 바꾼 기준', items('''
+- 공학을 한 분야로 묶던 분류에 252개 세부분야와 공학 세분 41개를 추가함.
+  - 공학이 너무 넓어 서로 다른 연구가 한 분야로 합쳐졌기 때문임.
+- 상위 두 토픽만 보던 방식을 점수 0.10 이상인 토픽을 모두 보는 방식으로 바꿈.
+  - 두 분야 결합에서 두 방식의 surprisal은 상관계수 0.998(26개 분야)과 0.993(252개 세부분야)임.
+- 드문 결합에 우연을 넘어야 한다는 조건을 추가함.
+  - 상위 5%에 들어도 관측 7편, 기대 7.2편처럼 우연과 구별되지 않는 조합이 있었음.
+- 252개 세부분야의 세 분야 결합은 해석하지 않기로 함.
+  - 두 분야씩의 횟수를 고정한 모형이 수렴하지 않고, 판정 가능한 논문이 1.5%뿐임.
+- 우연 폭을 구할 때 논문의 순서를 고정함.
+  - 자료를 읽는 순서에 따라 소수 둘째 자리가 달라졌기 때문임.
+''')) + details('references', '참고문헌', '''<ul class="items refs">
+<li>Goodman, L. A. (1968). The analysis of cross-classified data: Independence, quasi-independence, and interactions in contingency tables with or without missing entries. <cite>Journal of the American Statistical Association</cite>, 63(324), 1091–1131.</li>
+<li>Priem, J., Piwowar, H., &amp; Orr, R. (2022). OpenAlex: A fully-open index of scholarly works, authors, venues, institutions, and concepts. <cite>arXiv</cite>, <a href="https://arxiv.org/abs/2205.01833">2205.01833</a>.</li>
+<li>Watanabe, S. (1960). Information theoretical analysis of multivariate correlation. <cite>IBM Journal of Research and Development</cite>, 4(1), 66–82.</li></ul>''')),
+]
+
+plots = {
+    'norm': [{'name': NAME[c], 'raw': [float(raw(c, k)) for k in '23'], 'norm': [float(norm(c, k)) for k in '23']} for c in (C26, C41)],
+    'team': [{'bin': r['저자 수'], 'raw': round(float(r['기준 s']) - float(base[C252, '2', '전체']['기준 s']), 3), 'adj': float(r['분야·연도 평균과의 차이']),
+              'lo': float(r['우연 폭 하한']), 'hi': float(r['우연 폭 상한'])} for r in team if r['분류'] == C252 and r['k'] == '2' and r['우연 폭 하한']],
+    'cite': [{'name': NAME[c], 'runs': [{'thr': float(r['토픽 점수 하한']), 'add': int(r['보정값']), 'd': float(r['차이 %p']), 'lo': float(r['95% 하한']), 'hi': float(r['95% 상한'])} for r in runs[c]]} for c in (C26, C41, C252)],
+}
+assert len(plots['team']) == 10
+
+index = (ROOT / 'index.html').read_text(encoding='utf-8')
+wordmark = re.search(r'<a href="#top" class="wordmark">.*?</a>', index, re.S).group(0).replace('#top', 'index.html')
+csp = re.search(r'<meta http-equiv="Content-Security-Policy"[^>]*>', index).group(0)
+lock = re.search(r'<svg class="icon"[^>]*><path d="M5 11H19.*?</svg>', index).group(0)
+note_links = re.findall(r'<a href="(#(?:overview|orgs|flows|topics|annual|method|appendix))"><small>(\d\d)</small><span>(.*?)</span></a>', index)
+assert len(note_links) == 7
+
+page = f'''<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7f8fb">
+  {csp}
+  <title>방법론: 데이터 처리와 계산 | 융복합 연구지도</title>
+  <meta name="description" content="국내 융복합 논문의 선정, 분야 결합의 드문 정도, 결합 분야 수의 정규화, 저자 수별 기준, 피인용 비교를 단계별로 정리한 방법론.">
+  <link rel="stylesheet" href="style.css?v=note2">
+  <script src="figures.js?v=note2" defer></script>
+  <script src="nav.js?v=note2" defer></script>
+  <script src="methods.js?v=note2" defer></script>
+  <script src="lock.js?v=note1" defer></script>
+</head>
+<body>
+<!-- tools/build_methods.py로 만든 파일. 직접 고치지 않음. -->
+<a class="skip" href="#main">본문 바로가기</a>
+<aside id="rail" aria-label="연구 노트 탐색">
+ <div class="rail-top">
+  {wordmark}
+  <button id="closeMenu" aria-label="목차 닫기">✕</button>
+ </div>
+ <label class="search"><input type="search" id="find" placeholder="노트 검색　⌘ K" aria-label="노트 검색" aria-keyshortcuts="Meta+k Control+k"></label>
+ <nav id="toc" aria-label="방법론 목차">
+  <div><b class="cat">홈 페이지</b>
+   <a href="index.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3H19V21H5Z M9 3V21 M12 8H16"/></svg><span>홈 · 연구 개요</span></a>
+  </div>
+  <div><b class="cat">방법론</b>
+   <a href="#top" aria-current="location"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H15 M10 3V9L4.5 19A1.5 1.5 0 0 0 6 21H18A1.5 1.5 0 0 0 19.500 19L14 9V3 M7 15H17"/></svg><span>방법론 · 전체 과정</span></a>
+{chr(10).join(f'   <a href="#{s[0]}"><small>{i:02d}</small><span>{s[1]}</span></a>' for i, s in enumerate(stages, 1))}
+  </div>
+  <div><b class="cat">연구 노트 본문</b>
+{chr(10).join(f'   <a href="index.html{h}"><small>{n}</small><span>{t}</span></a>' for h, n, t in note_links)}
+  </div>
+  <p id="noHits" hidden>검색 결과 없음</p>
+ </nav>
+ <div class="private"><b class="cat">비공개</b>
+  <button data-unlock aria-haspopup="dialog">{lock}<span>비공개 노트</span></button>
+ </div>
+</aside>
+<button id="shade" aria-label="목차 닫기" tabindex="-1" hidden></button>
+<header id="top">
+ <button id="menu" aria-label="목차 열기 또는 접기" aria-controls="rail" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5H21 M3 12H21 M3 19H21"/></svg></button>
+ <a href="index.html" class="home">융복합 연구지도</a><span class="slash" aria-hidden="true">/</span><span id="where">방법론 · 전체 과정</span>
+ <a href="index.html" class="ref">연구 노트</a>
+ <button id="unlock" data-unlock aria-haspopup="dialog">{lock}비공개 노트</button>
+</header>
+<main id="main" tabindex="-1">
+ <section class="cover">
+  <div>
+   <p class="tag">융복합 연구지도 · 방법론</p>
+   <h1>데이터 처리와<br><em>계산 방법</em></h1>
+   <p class="standfirst">어떤 논문을 골라 무엇을 기준으로 드문 결합을 판정했는지, 원자료부터 결과까지 차례로 정리함.</p>
+   <dl class="props">{''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in props)}</dl>
+  </div>
+  {pipeline}
+ </section>
+ <article id="page">
+{chr(10).join(chapters)}
+ </article>
+</main>
+<footer class="foot">
+ <a href="https://github.com/Gahyoun/korea-interdisciplinary-atlas">GitHub</a>
+ <button id="sizeBtn" aria-pressed="false">글자 확대</button>
+ <button id="contrastBtn" aria-pressed="false">고대비</button>
+ <a href="#top">처음으로 ↑</a>
+</footer>
+<script type="application/json" id="plotData">{json.dumps(plots, ensure_ascii=False)}</script>
+</body>
+</html>
+'''
+(ROOT / 'methods.html').write_text(page, encoding='utf-8')
+print('methods.html', len(page.encode()), 'bytes')

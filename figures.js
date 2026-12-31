@@ -161,5 +161,5 @@ const Figures = (() => {
   }
   return p.root;
  }
- return {timeline,combinations};
+ return {timeline,combinations,paper};
 })();

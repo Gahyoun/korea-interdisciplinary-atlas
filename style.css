@@ -188,6 +188,35 @@ meter::-moz-meter-bar{background:var(--uni)}
 .foot a:last-child{margin-left:auto}
 .foot button[aria-pressed=true]{color:var(--link);font-weight:700}
 
+/* 방법론 */
+.props{margin:2.2rem 0 0;font-size:1.4rem}
+.props div{display:grid;grid-template-columns:8.6rem minmax(0,1fr);gap:1.2rem;padding:.55rem 0}
+.props dt{color:var(--soft)}
+.props dd,.verdict dd{margin:0}
+.pipeline{margin:0;padding:0;list-style:none;counter-reset:step;border-top:1px solid var(--line)}
+.pipeline li{counter-increment:step;border-bottom:1px solid var(--line)}
+.pipeline a{display:grid;grid-template-columns:2.4rem minmax(0,1fr) auto;gap:0 1.2rem;align-items:center;padding:1rem 1.2rem;color:var(--ink)}
+.pipeline a:hover{background:#f4f7ff;text-decoration:none}
+.pipeline a:before{content:counter(step);grid-row:1/3;font-weight:700;color:var(--link)}
+.pipeline b{grid-column:2;font-size:1.5rem;line-height:1.5}
+.pipeline span{grid-column:2;font-size:1.3rem;line-height:1.55;color:var(--soft)}
+.pipeline strong{grid-area:1/3/3/4;font-size:1.7rem;color:var(--title);white-space:nowrap}
+.pipeline small{margin-left:.3rem;font-size:1.2rem;font-weight:400;color:var(--soft)}
+.row .items+[data-formula],[data-formula]+.items{margin-top:1.2rem}
+.chapter>.scroll+.row{margin-top:2rem}
+table.wide th:first-child{min-width:18rem}
+td:has(.bar){width:28%;min-width:9rem}
+.bar{display:block;height:.9rem;border-radius:.3rem;background:linear-gradient(var(--uni),var(--uni)) 0/var(--w) 100% no-repeat,#e6ebf6}
+.verdict{margin-top:2.6rem;padding:1.8rem 2rem;border-radius:.8rem;background:#f1f4ff}
+.verdict h3{margin-bottom:.4rem;font-size:1.5rem}
+.verdict dl{margin:0}
+.verdict dl>div{display:grid;grid-template-columns:11rem minmax(0,1fr);gap:1.6rem;padding:1.2rem 0}
+.verdict dl>div+div{border-top:1px solid #dbe2f7}
+.verdict dt{font-size:1.4rem;font-weight:700;color:#142745}
+.refs{font-size:1.4rem}
+cite{font-style:normal;font-weight:700}
+#normPlot svg,#teamPlot svg,#citePlot svg{display:block;width:100%;height:auto;font-family:var(--font)}
+
 /* 비공개 노트 */
 .note-reader{width:min(44rem,92vw);max-width:none;max-height:92dvh;padding:0;border:1px solid var(--line);border-radius:1.2rem;color:var(--ink);background:#fff;
  box-shadow:0 1.6rem 4.8rem #11244233;font:400 1.5rem/1.7 var(--font)}
@@ -252,6 +281,10 @@ meter::-moz-meter-bar{background:var(--uni)}
  #unlock{margin-left:auto}
  .chapter{padding:2.8rem 0 3rem}
  .equations{grid-template-columns:1fr;gap:0}
+ .verdict{padding:1.6rem 1.4rem}
+ .verdict dl>div{grid-template-columns:1fr;gap:.4rem}
+ .pipeline a{padding:1rem .2rem;gap:0 .8rem}
+ .pipeline strong{font-size:1.5rem}
  [data-formula]{padding:1.2rem;font-size:1.6rem}
  #page details{padding:0 1.4rem}
  select,input:not([type=checkbox]):not([type=range]){font-size:1.6rem}
