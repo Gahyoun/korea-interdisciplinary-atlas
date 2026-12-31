@@ -49,11 +49,12 @@ function reading(){
  const date=+$('year').value?selected('year'):'2010–2025년';
  const ed=+$('index').value,role=+$('role').value;
  const edition=['SCIE 또는 SSCI','SCIE','SSCI'][ed],who=['제1저자 또는 교신저자','제1저자','교신저자'][role];
- $('period').textContent='연구 노트　·　'+date;
+ $('period').textContent=[date,selected('index'),selected('role')].join(' · ');
 
  $('definition').innerHTML='<li>'+date+' 발행 영문 논문 중 '+who+'의 국내 소속이 확인되고, 해당 연도 '+edition+' 저널 목록과 일치한 <strong>'+fmt(x.n)+'편</strong>을 분석함.<ul><li>OpenAlex의 상위 두 토픽이 서로 다른 분야에 속하고 2순위 점수가 0.10 이상인 <strong>'+fmt(x.m)+'편('+pct(x.m,x.n)+')</strong>을 융복합 후보로 분류함.</li><li>저널 단위로 대조한 결과임. 연도에 따라 일부 목록만 확보됨. <a href="#annual">관측 범위 확인</a></li></ul></li>';
  compare();
- const {gap}=measures(x);
+ const {u,r,gap}=measures(x);
+ $('summary').innerHTML='<li>전체 '+fmt(x.n)+'편 중 융복합 후보는 <b>'+fmt(x.m)+'편('+pct(x.m,x.n)+')</b>임.<ul><li>후보 편수는 대학이 독립 연구소의 <b>'+(u.m/r.m).toFixed(1)+'배</b>임.</li><li>'+(Math.abs(gap)<.01?'두 유형의 후보 비중 차이는 0.01%p 미만임.':'후보 비중은 '+(gap>0?'독립 연구소':'대학')+'에서 <b>'+Math.abs(gap).toFixed(2)+'%p</b> 높음.')+'</li></ul></li>';
  $('meaning').textContent=(Math.abs(gap)<.01?'두 유형의 비중 차이가 0.01%p 미만임.':(gap>0?'양수이므로 독립 연구소':'음수이므로 대학')+'에서 후보 비중이 더 높음.')+' 반올림 전 비율로 차이를 구하므로 표시된 두 비율을 뺀 값과 끝자리가 다를 수 있음.';
  const pair=topPairs()[0];
  renderMath(x,pair);
@@ -84,9 +85,15 @@ function flow(){
  const split=$('pairMetric').value==='rank';
  const width=$('ranked').clientWidth;
  $('ranked').replaceChildren(Figures.combinations(pairs.slice(0,5),x.m,width,split));
- $('pairCaption').textContent=(split?'진한 파랑은 왼쪽 분야(A), 연한 파랑은 오른쪽 분야(B)가 1순위 토픽인 논문 수임.':'막대 길이는 후보 논문 수에 비례함.')+' 비중은 선택한 전체 후보 중 각 조합이 차지하는 비율임.';
+ $('pairCaption').textContent=(split?'진한 색은 왼쪽 분야(A), 연한 색은 오른쪽 분야(B)가 1순위 토픽인 논문 수임.':'막대 길이는 후보 논문 수에 비례함.')+' 비중은 선택한 전체 후보 중 각 조합이 차지하는 비율임.';
+}
+// The opening figure repeats one panel of figure 1 at a glance.
+function drawHero(){
+ const width=$('heroPlot').clientWidth;
+ if(width)$('heroPlot').replaceChildren(Figures.timeline(historyRows(),width,$('heroMetric').value).svg);
 }
 function drawTrend(){
+ drawHero();
  const series=historyRows(),mode=$('metric').value;
  const width=$('plot').clientWidth;
  if(!width)return;
@@ -237,7 +244,7 @@ function menu(open,restore=false){
  $('menu').setAttribute('aria-expanded',open);
  $('rail').inert=!open;
  $('shade').hidden=!(small.matches&&open);
- for(const el of document.querySelectorAll('#page,#top,.cover,.foot'))el.inert=small.matches&&open;
+ for(const el of document.querySelectorAll('#main,#top,.foot'))el.inert=small.matches&&open;
  if(restore)$('menu').focus({preventScroll:true});
  if(open&&small.matches)$('closeMenu').focus({preventScroll:true});
 }
@@ -246,16 +253,17 @@ $('menu').onclick=()=>menu(!drawer());
 $('closeMenu').onclick=$('shade').onclick=()=>menu(false,true);
 small.onchange=()=>menu(!small.matches);
 menu(!small.matches);
+document.body.classList.add('ready');
 function syncToc(){
  const pinned=window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-3;
  let active=links.findLast(a=>document.querySelector(a.hash).getBoundingClientRect().top<=100)||links[0];
  if(pinned)active=links.find(a=>a.hash===location.hash&&document.querySelector(a.hash).getBoundingClientRect().top>=56)||links.at(-1);
  links.forEach(a=>{if(a===active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});
-
+ $('where').textContent=active.querySelector('span').textContent;
 }
 function visit(hash){
  const target=document.getElementById(hash.slice(1));
- if(!target||!['overview','orgs','flows','topics','annual','method','appendix','controls','downloads','main','top','browse'].includes(target.id))return;
+ if(!target||!['overview','orgs','flows','topics','annual','method','appendix','controls','downloads','main','top','browse','candidateRule','overlapOptions','pairDetails','annualDetails'].includes(target.id))return;
  if(target.tagName==='DETAILS')target.open=true;
  if(small.matches&&drawer())menu(false);
  if(hash==='#top'){window.scrollTo(0,0);syncToc();return}
@@ -282,15 +290,15 @@ $('find').oninput=filterLinks;
 document.addEventListener('keydown',e=>{
  if(document.querySelector('dialog[open]'))return;
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){
-  e.preventDefault();menu(true);$('find').parentElement.hidden=false;$('find').focus();$('find').select()
+  e.preventDefault();menu(true);$('find').focus();$('find').select()
  }
  if(e.key==='Escape'){
-  if(!$('find').parentElement.hidden){$('find').value='';filterLinks();$('find').parentElement.hidden=true}
+  if(e.target===$('find')&&$('find').value){e.preventDefault();$('find').value='';filterLinks()}
   else if(drawer()&&small.matches)menu(false,true);
  }
  if(e.target===$('find')&&e.key==='Enter'){
   const match=links.find(a=>!a.hidden);
-  if(match){$('find').value='';filterLinks();$('find').parentElement.hidden=true;match.click()}
+  if(match){$('find').value='';filterLinks();match.click()}
  }
 });
 function params(){
@@ -312,6 +320,7 @@ function restoreFilters(){
 window.addEventListener('popstate',restoreFilters);
 $('omit').onchange=()=>{reading();params()};
 $('metric').onchange=()=>{drawTrend();params()};
+$('heroMetric').onchange=drawHero;
 $('pairMetric').onchange=()=>{flow();params()};
 $('apply').onclick=()=>document.querySelector('a[href="#orgs"]').click();
 $('filters').onreset=()=>{
@@ -321,5 +330,6 @@ $('filters').onreset=()=>{
 annual();restoreFilters();
 new ResizeObserver(()=>{drawTrend();syncToc()}).observe($('plot'));
 new ResizeObserver(flow).observe($('ranked'));
+new ResizeObserver(drawHero).observe($('heroPlot'));
 if(location.hash)visit(location.hash);
 syncToc();

@@ -2,7 +2,7 @@
 // Publication graphics are generated from the same rows as the accessible tables.
 const Figures = (() => {
  const ns='http://www.w3.org/2000/svg';
- const ink='#1d1d1f', muted='#515154',rule='#dedee3',blue='#0066cc',black='#303135',pale='#98caef';
+ const ink='#18233b',muted='#59657b',rule='#e5e8ef',uni='#4361ee',lab='#f15bb5',link='#2948c2',pale='#b9c6fb';
  const number=n=>n.toLocaleString('ko-KR');
  const rate=r=>r.toFixed(2)+'%';
  function paper(w,h,title,description){
@@ -10,7 +10,7 @@ const Figures = (() => {
   root.setAttribute('viewBox',[0,0,w,h].join(' '));
   root.setAttribute('width',w);root.setAttribute('height',h);
   root.setAttribute('role','img');root.setAttribute('aria-label',title);
-  root.setAttribute('font-family','-apple-system, BlinkMacSystemFont, Apple SD Gothic Neo, Nanum Gothic, sans-serif');
+  root.setAttribute('font-family','Nanum Gothic, Apple SD Gothic Neo, Malgun Gothic, sans-serif');
   function add(tag,attrs={},content){
    const e=document.createElementNS(ns,tag);
    for(const [key,val] of Object.entries(attrs))e.setAttribute(key,val);
@@ -24,8 +24,8 @@ const Figures = (() => {
   return {root,add,text,line};
  }
  function heading(p,w,n,title,caption){
-  p.text(24,34,'그림 '+n,15,blue,'start',600);
-  p.text(91,35,title,22,ink,'start',600);
+  p.text(24,34,'그림 '+n,15,link,'start',700);
+  p.text(91,35,title,22,ink,'start',700);
   p.text(24,64,caption,14);
   p.line(24,83,w-24,83);
  }
@@ -57,13 +57,13 @@ const Figures = (() => {
    const high=Math.ceil((Math.max(...data)+.05*inc)/inc)*inc;
    const Y=v=>bottom-(bottom-top)*(v-low)/(high-low);
    const part=panels.length>1?(j?'B.  ':'A.  '):'';
-   text(pad,y+17,part+(count?'후보 논문 수 (편)':'후보 비중 (%)'),narrow?14:16,ink,'start',600);
+   text(pad,y+17,part+(count?'후보 논문 수 (편)':'후보 비중 (%)'),narrow?14:16,ink,'start',700);
    if(narrow){
-    text(w-pad-60,y+16,'● 대학',11.5,blue,'end',600);
-    text(w-pad,y+16,'◆ 연구소',11.5,black,'end',600);
+    add('circle',{cx:w-pad-93,cy:y+12,r:3.4,fill:uni});text(w-pad-86,y+16,'대학',11.5,ink,'start',700);
+    add('rect',{x:w-pad-50,y:y+9,width:6,height:6,fill:lab,transform:'rotate(45 '+(w-pad-47)+' '+(y+12)+')'});text(w-pad-40,y+16,'연구소',11.5,ink,'start',700);
    }
    for(let v=low;v<=high;v+=inc){
-    line(x0,Y(v),x1,Y(v),v===low?'#adafb5':rule,.85);
+    line(x0,Y(v),x1,Y(v),v===low?'#b4bdce':rule,.85);
     text(x0-8,Y(v)+4,number(v),fs,muted,'end');
    }
    (narrow?[0,5,10,15]:[0,3,6,9,12,15]).forEach(i=>text(X(i),bottom+22,series[i].yr,fs,muted,'middle'));
@@ -71,11 +71,11 @@ const Figures = (() => {
    const a=last.u<last.r?'u':'r',b=a==='u'?'r':'u';
    last[a]=Math.max(top,Math.min(last[a],(last[a]+last[b]-23)/2,bottom-23));
    last[b]=Math.min(bottom,Math.max(last[b],last[a]+23));
-   const guide=line(x0,top,x0,bottom,'#89898d');
+   const guide=line(x0,top,x0,bottom,'#7d89a0');
    guide.setAttribute('stroke-dasharray','3 3');
    const points=[];
    for(const key of ['u','r']){
-    const color=key==='u'?blue:black;
+    const color=key==='u'?uni:lab;
     const pairs=series.map((d,i)=>[X(i),Y(value(d[key]))]);
     add('polyline',{points:pairs.map(pair=>pair.join(',')).join(' '),fill:'none',stroke:color,'stroke-width':narrow?1.85:2.15,'stroke-linejoin':'round',class:'path'});
     for(const [cx,cy] of pairs){
@@ -84,7 +84,7 @@ const Figures = (() => {
     }
     if(!narrow){
      line(x1+4,pairs.at(-1)[1],x1+14,last[key],color);
-     text(x1+19,last[key]+4,(key==='u'?'대학 ':'연구소 ')+label(series.at(-1)[key]),13.5,color,'start',600);
+     text(x1+19,last[key]+4,(key==='u'?'대학 ':'연구소 ')+label(series.at(-1)[key]),13.5,ink,'start',700);
     }
     const dot=add('circle',{r:5,stroke:'#fff','stroke-width':1.8,fill:color});
     points.push({dot,pairs});
@@ -137,25 +137,25 @@ const Figures = (() => {
    const y=base+i*rowH,L=(x1-x0)*t.total/rows[0].total;
    const ratio=split?t.ab/t.total:1;
    const barY=y+(narrow?29:split?10:18);
-   text(pad,y+(narrow?17:26),labels[i],nameSize,ink,'start',500);
+   text(pad,y+(narrow?17:26),labels[i],nameSize,ink,'start',400);
    if(split)add('rect',{x:x0,y:barY,width:L,height:12,fill:pale});
-   add('rect',{x:x0,y:barY,width:L*ratio,height:12,fill:blue});
+   add('rect',{x:x0,y:barY,width:L*ratio,height:12,fill:uni});
    const proportion=(100*t.total/total).toFixed(1)+'%';
    if(narrow){
-    text(w-pad,y+57,number(t.total)+'편  ·  '+proportion,13,ink,'end',500);
+    text(w-pad,y+57,number(t.total)+'편  ·  '+proportion,13,ink,'end',400);
    }else{
-    text(w-pad-85,y+26,number(t.total),15,ink,'end',550);
+    text(w-pad-85,y+26,number(t.total),15,ink,'end',700);
     text(w-pad,y+26,proportion,15,muted,'end');
    }
    if(split){
-    text(x0,barY+29,'A  '+number(t.ab),12.5,blue,'start',550);
-    text(x0+64,barY+29,'B  '+number(t.ba),12.5,muted,'start',500);
+    text(x0,barY+29,'A  '+number(t.ab),12.5,link,'start',700);
+    text(x0+64,barY+29,'B  '+number(t.ba),12.5,muted,'start',400);
    }
   });
   if(printInfo){
    line(pad,bottom+6,w-pad,bottom+6);
    text(pad,bottom+34,'주. 분야 순서가 바뀐 논문은 한 조합으로 합침. 후보 '+number(total)+'편 중 각 조합의 비중을 표시함.',13);
-   text(pad,bottom+57,'진한 파랑은 왼쪽 분야(A), 연한 파랑은 오른쪽 분야(B)가 1순위인 논문 수임. 토픽 순위는 OpenAlex 점수 기준임.',13);
+   text(pad,bottom+57,'진한 색은 왼쪽 분야(A), 연한 색은 오른쪽 분야(B)가 1순위인 논문 수임. 토픽 순위는 OpenAlex 점수 기준임.',13);
    text(pad,bottom+80,'자료. OpenAlex 논문과 발행연도별 저널 목록을 대조함. 저널 목록의 연도별 확보 범위에 차이가 있음.',13);
    text(pad,bottom+103,'융복합 연구지도   ·   gahyoun.github.io/korea-interdisciplinary-atlas/',12);
   }
