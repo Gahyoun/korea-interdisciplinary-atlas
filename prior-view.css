@@ -1,0 +1,38 @@
+#priorView{margin-bottom:2.2rem}
+#priorView .row>:nth-child(2){grid-column:2/-1;max-width:74rem}
+#page #priorDetails{margin-top:0}
+#priorView .prior-choices{display:grid;grid-template-columns:minmax(0,1fr) minmax(19rem,.4fr);gap:.9rem 1.5rem;max-width:78rem}
+#priorView .prior-choices label{font-size:1.3rem;font-weight:700;min-width:0}
+#priorView select{display:block;width:100%;font-weight:400;margin-top:.4rem;text-overflow:ellipsis}
+#priorReading{font-weight:700;margin:1.2rem 0;max-width:80rem}
+#priorView figure{max-width:80rem;padding:1.5rem 0;border-top:1px solid var(--line);margin-bottom:.8rem}
+#priorView h4{font-size:1.4rem}
+#priorView .prior-plot{display:grid;grid-template-columns:3rem minmax(0,1fr);gap:.8rem;height:12rem;margin:2rem 0 3.4rem}
+#priorView .prior-axis{position:relative;color:var(--soft);font-size:1.2rem;text-align:right}
+#priorView .prior-axis span{position:absolute;right:0;top:0;transform:translateY(-50%)}
+#priorView .prior-axis span:nth-child(2){top:50%}
+#priorView .prior-axis span:last-child{top:100%}
+#priorView .prior-bars{position:relative;display:grid;grid-template-columns:repeat(13,minmax(0,1fr));border-block:1px solid var(--border)}
+#priorView .prior-bars:before{content:"";position:absolute;top:50%;width:100%;border-top:1px solid var(--soft)}
+#priorView .prior-bars button{min-width:0;position:relative;color:var(--soft)}
+#priorView .prior-bars button:hover,#priorView .prior-bars button:focus-visible{background:color-mix(in srgb,var(--link) 8%,transparent)}
+#priorView .prior-bars button[aria-pressed=true]{color:var(--link);font-weight:700}
+#priorView .prior-bars span{position:absolute;left:50%;transform:translateX(-50%);width:54%;max-width:2.8rem;background:currentColor}
+#priorView .prior-bars small{position:absolute;top:calc(100% + .4rem);left:50%;transform:translateX(-50%);font-size:1.2rem;white-space:nowrap}
+#priorView math{font-size:1.5rem;color:var(--title)}
+@media(max-width:900px){
+ #priorView .row>:nth-child(2){grid-column:1/-1}
+}
+@media(max-width:820px){
+ #priorView .prior-bars button:not(:nth-child(3n+1)) small{display:none}
+}
+@media(max-width:670px){
+ #priorView .prior-choices{grid-template-columns:minmax(0,1fr);gap:.9rem}
+ #priorView .prior-plot{grid-template-columns:2rem minmax(0,1fr);gap:.6rem;margin-right:1rem}
+ #priorView .prior-bars button:not(:nth-child(6n+1)) small{display:none}
+ #priorView select{font-size:1.3rem;padding:.5rem}
+}
+@media(forced-colors:active){
+ #priorView .prior-bars span{background:ButtonText;forced-color-adjust:none}
+ #priorView .prior-bars button[aria-pressed=true] span{background:Highlight}
+}

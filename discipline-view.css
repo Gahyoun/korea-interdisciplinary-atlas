@@ -1,0 +1,38 @@
+/* 독립분과의 누적 조건 선택과 표 */
+#disciplines .discipline-switch{
+ display:flex;align-items:baseline;gap:1.6rem;flex-wrap:wrap;
+ font-size:1.4rem;color:var(--soft);line-height:1.4
+}
+#disciplines .discipline-switch button{padding:1rem .3rem;min-height:4.4rem;border-bottom:2px solid transparent}
+#disciplines .discipline-switch button:hover{color:var(--link)}
+#disciplines .discipline-switch button[aria-pressed=true]{border-color:currentColor;color:var(--link);font-weight:700}
+#disciplines [data-discipline-view]>*+*{margin-top:1rem}
+#disciplines .keep{white-space:nowrap}
+#disciplineFig .plothead{flex-wrap:wrap}
+#disciplinePlot svg{display:block;width:100%;height:auto}
+#disciplines details .discipline-switch{margin-bottom:1rem;border-bottom:1px solid var(--border)}
+#disciplineRules .scroll{max-height:52vh;scrollbar-gutter:stable}
+#disciplineRules thead{position:sticky;top:0;z-index:2}
+#disciplineRules :is(th,td){text-align:left}
+#disciplineRules th:first-child{min-width:4rem}
+#disciplineRules :is(th,td):nth-child(6){text-align:right}
+#disciplineRules a{font-size:1.35rem}
+#disciplineTable th:first-child{position:sticky;left:0;min-width:10rem}
+#disciplineTable tbody th:first-child{background:inherit}
+#disciplineTable .discipline-strong :is(th,td:nth-child(2)){
+ color:var(--link);font-weight:700
+}
+#disciplines[data-count="30"] #disciplineTable tr>:nth-child(3),
+#disciplines[data-count="50"] #disciplineTable tr>:nth-child(4),
+#disciplines[data-count="100"] #disciplineTable tr>:nth-child(5){
+ background:var(--tint);color:var(--link);font-weight:700
+}
+@media(max-width:460px){
+ #disciplines .discipline-switch{gap:.9rem;font-size:1.3rem}
+ #disciplineTable :is(th,td){padding:.9rem .7rem}
+ #disciplineTable th:first-child{min-width:8rem}
+}
+@media print{
+ #disciplines .discipline-switch{display:none}
+ #disciplineRules .scroll{max-height:none}
+}

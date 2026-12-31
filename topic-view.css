@@ -1,0 +1,33 @@
+/* Topic labels, lengths and counts share the same baseline. */
+#topicView {margin-bottom:2.4rem; container-type:inline-size}
+#topicView .jump {align-self:start}
+#topicView ol {list-style:none; padding:0; margin:0 0 1.8rem}
+#topicView ol li {display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 7rem 5.4rem; align-items:center; gap:1.2rem; padding:.85rem 0; line-height:1.5; font-size:1.42rem}
+#topicView .tp-bar {display:block; height:1.15rem}
+#topicView .tp-bar span {display:block; height:100%; background:var(--action)}
+#topicView li b,#topicView .tp-pct {text-align:right; white-space:nowrap}
+#topicView .tp-pct {color:var(--soft)}
+#topicView .tp-method {font-size:1.4rem}
+#topicView input {flex:1; min-width:0}
+#topicView .tp-scroll {max-height:54vh; overflow:auto}
+#topicView table {min-width:54rem}
+#topicView thead {position:sticky; top:0}
+#topicView th:first-child,#topicView :is(th,td):nth-child(2) {width:34%; white-space:normal; min-width:0; text-align:left; overflow-wrap:anywhere}
+#topicView tbody th {font-weight:400}
+#topicView small {display:block; margin-top:.3rem; font-size:1.17rem; color:var(--soft)}
+@container (max-width:72rem) {
+  #topicView ol li {grid-template-columns:minmax(0,1fr) 6.4rem 5rem; gap:.25rem .9rem; padding:.7rem 0}
+  #topicView .tp-name {grid-column:1/-1}
+  #topicView .tp-bar {height:.9rem}
+  #topicView :is(th,td) {padding:.8rem .5rem}
+}
+@container (max-width:46rem) {
+  #topicView details label {display:grid; gap:.5rem}
+  #topicView table {font-size:1.2rem}
+  #topicView :is(th,td) {padding:.65rem .3rem}
+  #topicView table {min-width:47rem}
+}
+@media print {
+  #topicView .tp-bar span {print-color-adjust:exact; -webkit-print-color-adjust:exact}
+  #topicView details {display:none}
+}

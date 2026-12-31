@@ -35,12 +35,12 @@ const notation = {
   "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><semantics><mrow><msub><mi>q</mi><mrow><mi>A</mi><mi>B</mi></mrow></msub><mo>&#x0003D;</mo><mfrac><mrow><msub><mi>n</mi><mrow><mi>A</mi><mi>B</mi></mrow></msub><mo>&#x0002B;</mo><msub><mi>n</mi><mrow><mi>B</mi><mi>A</mi></mrow></msub></mrow><mrow><mi>M</mi></mrow></mfrac><mo>&#x0003D;</mo><mfrac><mrow><mn>!ab!</mn><mo>&#x0002B;</mo><mn>!ba!</mn></mrow><mrow><mn>!M!</mn></mrow></mfrac><mo>&#x02248;</mo><mn>!pairRate!</mn><mi>&#x00025;</mi></mrow><annotation encoding=\"application/x-tex\">q_{AB}=\\frac{n_{AB}+n_{BA}}{M}=\\frac{!ab!+!ba!}{!M!}\\approx !pairRate!\\%</annotation></semantics></math>"
  ]
 };
-function renderMath(group, pair){
+function renderMath(group){
  const {u,r,gap}=measures(group);
  const values={M:group.m,N:group.n,p:(100*group.m/group.n).toFixed(2),
   uM:u.m,rM:r.m,uN:u.n,rN:r.n,ratio:(u.m/r.m).toFixed(2),
   uRate:u.rate.toFixed(2),rRate:r.rate.toFixed(2),
-  gap:gap.toFixed(Math.abs(gap)<.01?4:2),ab:pair.ab,ba:pair.ba,pairRate:(100*pair.total/group.m).toFixed(2)};
+  gap:gap.toFixed(Math.abs(gap)<.01?4:2)};
  const substitute=text=>text.replace(/!(\w+)!/g,(_,fieldName)=>String(values[fieldName]));
  for(const slot of document.querySelectorAll('[data-formula]')){
    const [source,mathml]=notation[slot.dataset.formula];
