@@ -1,10 +1,7 @@
 'use strict';
 // Formulas compiled from LaTeX with latex2mathml. Only numeric fields vary by view.
 const notation = {
- "flag": [
-  "D_i = \\mathbf{1}\\{ F_{i1}\\ne F_{i2},\\ s_{i2}\\ge 0.10\\}",
-  "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><semantics><mrow><msub><mi>D</mi><mi>i</mi></msub><mo>&#x0003D;</mo><mrow><mn mathvariant=\"bold\">1</mn></mrow><mo stretchy=\"false\">&#x0007B;</mo><msub><mi>F</mi><mrow><mi>i</mi><mn>1</mn></mrow></msub><mo>&#x02260;</mo><msub><mi>F</mi><mrow><mi>i</mi><mn>2</mn></mrow></msub><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><msub><mi>s</mi><mrow><mi>i</mi><mn>2</mn></mrow></msub><mo>&#x02265;</mo><mn>0.10</mn><mo stretchy=\"false\">&#x0007D;</mo></mrow><annotation encoding=\"application/x-tex\">D_i = \\mathbf{1}\\{ F_{i1}\\ne F_{i2},\\ s_{i2}\\ge 0.10\\}</annotation></semantics></math>"
- ],
+ "flag": ["D_i=\\mathbf{1}\\{\\exists\\, a,b\\in F_i,\\ \\{a,b\\}\\in E\\}", "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mi>D</mi><mi>i</mi></msub><mo>&#x0003D;</mo><mrow><mn mathvariant=\"bold\">1</mn></mrow><mo stretchy=\"false\">&#x0007B;</mo><mo>&#x02203;</mo><mspace width=\"0.167em\" /><mi>a</mi><mo>&#x0002C;</mo><mi>b</mi><mo>&#x02208;</mo><msub><mi>F</mi><mi>i</mi></msub><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><mo stretchy=\"false\">&#x0007B;</mo><mi>a</mi><mo>&#x0002C;</mo><mi>b</mi><mo stretchy=\"false\">&#x0007D;</mo><mo>&#x02208;</mo><mi>E</mi><mo stretchy=\"false\">&#x0007D;</mo></mrow></math>"],
  "pool": [
   "p=\\frac{M}{N}=\\frac{!M!}{!N!}\\approx !p!\\%",
   "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><semantics><mrow><mi>p</mi><mo>&#x0003D;</mo><mfrac><mrow><mi>M</mi></mrow><mrow><mi>N</mi></mrow></mfrac><mo>&#x0003D;</mo><mfrac><mrow><mn>!M!</mn></mrow><mrow><mn>!N!</mn></mrow></mfrac><mo>&#x02248;</mo><mn>!p!</mn><mi>&#x00025;</mi></mrow><annotation encoding=\"application/x-tex\">p=\\frac{M}{N}=\\frac{!M!}{!N!}\\approx !p!\\%</annotation></semantics></math>"

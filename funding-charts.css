@@ -1,0 +1,58 @@
+.fund-chart{container:funding / inline-size;min-width:0;max-width:100%;font-family:var(--font,"Nanum Gothic",sans-serif);font-variant-numeric:tabular-nums;line-height:1.55;color:var(--ink,#18233b)}
+.fund-chart .fund-head,.fund-chart .fund-toggle{display:flex;align-items:center;gap:.5em 1em;flex-wrap:wrap}
+.fund-chart .fund-head{justify-content:space-between;margin-bottom:1em}
+.fund-chart h3{font-size:1.1em;letter-spacing:-.035em;margin:0}
+.fund-chart .fund-toggle{font-size:.92em;color:var(--soft,#59657b);gap:.7em}
+.fund-chart button{font:inherit;color:inherit;cursor:pointer;min-height:40px;min-width:44px;padding:.4em .35em;background:none;border:0;border-bottom:2px solid transparent}
+.fund-chart button[aria-pressed=true]{color:var(--link,#2948c2);font-weight:700;border-bottom-color:currentColor}
+.fund-chart button:hover{text-decoration:underline;text-underline-offset:.2em}
+.fund-chart button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.fund-chart .fund-axis,.fund-chart .fund-line{display:grid;grid-template-columns:5.7em 4em minmax(0,1fr) 5.8em 8.8em 6.3em;align-items:center;text-align:right;column-gap:.45em;font-size:.92em}
+.fund-chart .fund-axis{font-size:.92em;color:var(--soft,#59657b);padding-bottom:.55em}
+.fund-chart .fund-line{min-height:2.35em}
+.fund-chart .fund-group{position:relative;border-top:1px solid var(--line,#e5e8ef);padding:.5em 0}
+.fund-chart .fund-base{position:absolute;left:0;top:50%;transform:translateY(-50%);font-size:.96em;color:var(--title,#101f38)}
+.fund-chart .fund-kind{grid-column:2;text-align:left}
+.fund-chart .fund-main{color:var(--link,#2948c2)}
+.fund-chart .fund-main .fund-kind,.fund-chart .fund-value{font-weight:700}
+.fund-chart .fund-range,.fund-chart .fund-count{color:var(--soft,#59657b);font-size:.95em}
+.fund-chart .fund-track{display:block;width:calc(100% - 1.9em);grid-column:3;height:2.35em;margin:0 .95em;color:var(--soft,#59657b)}
+.fund-chart .fund-main .fund-track{color:var(--link,#2948c2)}
+.fund-chart .fund-axis .fund-track{height:1.6em}
+.fund-chart .fund-track{overflow:visible}
+.fund-chart .fund-tick{fill:currentColor;text-anchor:middle;font-size:.95em}
+.fund-chart .fund-grid{stroke:var(--line,#e5e8ef)}
+.fund-chart .fund-interval{stroke:currentColor;stroke-width:3}
+.fund-chart .fund-marker{fill:var(--paper,white);stroke:currentColor;stroke-width:2}
+.fund-chart .fund-main .fund-marker{fill:currentColor;stroke:var(--paper,white);stroke-width:1}
+.fund-chart .fund-unit{text-align:left;grid-column:1/3}
+.fund-chart .fund-empty{grid-column:4/6;font-size:.95em;color:var(--soft,#59657b)}
+.fund-chart .fund-caption{border-top:1px solid var(--line,#e5e8ef);margin:0;padding-top:.8em;font-size:.88em;color:var(--soft,#59657b)}
+.fund-chart .fund-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@container funding (max-width:46em){
+  .fund-chart .fund-base{position:static;display:block;transform:none;margin-bottom:.35em}
+  .fund-chart .fund-axis,.fund-chart .fund-line{grid-template-columns:auto minmax(0,1fr) auto;gap:0 .5em;font-size:.9em}
+  .fund-chart .fund-heading{display:none}
+  .fund-chart .fund-unit{grid-column:1/-1;margin-bottom:.35em}
+  .fund-chart .fund-track{grid-column:1/-1;grid-row:2;height:1.85em;margin-inline:.95em}
+  .fund-chart .fund-kind{grid-column:1;grid-row:1;justify-self:start}
+  .fund-chart .fund-value,.fund-chart .fund-range,.fund-chart .fund-empty{grid-row:1}
+  .fund-chart .fund-value,.fund-chart .fund-empty{grid-column:2}
+  .fund-chart .fund-range{grid-column:3}
+  .fund-chart .fund-count{grid-column:1;grid-row:1;justify-self:start;margin-left:3.4em;font-size:.9em}
+  .fund-chart .fund-empty{grid-column:2/-1}
+  .fund-chart .fund-line+.fund-line{margin-top:.35em}
+  .fund-chart .fund-head{margin-bottom:.6em}
+}
+@container funding (max-width:22em){
+  .fund-chart .fund-count{grid-column:2/-1;margin-left:0;justify-self:end}
+  .fund-chart .fund-value,.fund-chart .fund-empty{grid-row:3;grid-column:1/3;text-align:left}
+  .fund-chart .fund-value:before{content:'중앙값 ';font-weight:400}
+  .fund-chart .fund-range{grid-row:3;grid-column:3}
+  .fund-chart .fund-empty{grid-column:1/-1}
+}
+@media(forced-colors:active){
+  .fund-chart .fund-marker{fill:Canvas;stroke:CanvasText}
+  .fund-chart .fund-main .fund-marker{fill:CanvasText;stroke:Canvas;forced-color-adjust:none}
+  .fund-chart button[aria-pressed=true]{border-bottom-color:ButtonText}
+}

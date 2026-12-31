@@ -42,10 +42,13 @@
    <a href="index.html#orgs"><small>02</small><span>대학과 연구소의 비교</span></a>
    <a href="index.html#flows"><small>03</small><span>연구 분야의 결합</span></a>
    <a href="index.html#topics"><small>04</small><span>토픽별 주저자의 소속</span></a>
-   <a href="index.html#disciplines"><small>05</small><span>융합이 강한 독립분과</span></a>
+   <a href="index.html#disciplines"><small>05</small><span>독립분과별 분야 결합</span></a>
    <a href="index.html#annual"><small>06</small><span>연도별 관측 범위</span></a>
    <a href="index.html#method"><small>07</small><span>분류 기준과 한계</span></a>
    <a href="index.html#appendix"><small>08</small><span>조건 변경과 내려받기</span></a>
+  </div>
+  <div><b class="cat">Ⅴ. 연구비</b>
+   <a href="funding.html"><small>10</small><span>융복합성과 연구비</span></a>
   </div>
   <p id="noHits" hidden>검색 결과 없음</p>
  </nav>
@@ -65,7 +68,7 @@
   <div>
    <p class="tag">융복합 연구지도 · 방법론</p>
    <h1>데이터 처리와<br><em>계산 방법</em></h1>
-   <p class="standfirst">어떤 논문을 골라 무엇을 기준으로 드문 결합을 판정했는지, 원자료부터 결과까지 차례로 정리함.</p>
+   <p class="standfirst">별도 재구성한 자료에서 분야 조합의 희소성을 측정함. 본문과 연구비 노트의 <a href="funding.html#rule">비인접 분야 판정 기준</a>은 별도로 제시함.</p>
    <dl class="props"><div><dt>자료</dt><dd>OpenAlex 2026년 10월 14일 공개본</dd></div><div><dt>기간</dt><dd>2010–2025년 발행</dd></div><div><dt>분석 대상</dt><dd>논문 895,493편</dd></div><div><dt>주저자</dt><dd>국내 기관에 소속된 제1저자 또는 교신저자</dd></div><div><dt>연구 규모</dt><dd>논문 한 편의 저자 수</dd></div><div><dt>갱신</dt><dd>2026년 12월 31일</dd></div></dl>
   </div>
   <ol class="pipeline"><li><a href="#source"><b>자료</b><span>OpenAlex 공개본에서 국내 기관 소속 저자가 있는 문헌을 추출함</span><strong>1,726,726<small>건</small></strong></a></li><li><a href="#population"><b>분석 대상</b><span>영문 · 국내 주저자 · SCIE와 SSCI</span><strong>895,493<small>편</small></strong></a></li><li><a href="#fields"><b>결합한 분야</b><span>점수 0.10 이상인 토픽이 둘 이상</span><strong>220,081<small>편</small></strong></a></li><li><a href="#surprisal"><b>드문 정도</b><span>관측 편수를 기대 편수와 비교해 비트로 나타냄</span></a></li><li><a href="#normalize"><b>결합 분야 수의 정규화</b><span>두 분야 결합과 세 분야 결합을 같은 눈금으로 바꿈</span></a></li><li><a href="#scale"><b>저자 수별 기준</b><span>저자 수가 비슷한 논문의 평균에서 벌어진 폭을 잼</span></a></li><li><a href="#citation"><b>피인용 비교</b><span>분야, 연도, 저자 수를 맞추고 기준을 27번 바꿈</span></a></li><li><a href="#reproduce"><b>한계와 재현</b><span>코드, 집계표, 기준을 바꾼 기록</span></a></li></ol>

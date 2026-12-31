@@ -321,6 +321,9 @@ page = f'''<!doctype html>
   <div><b class="cat">연구 노트 본문</b>
 {chr(10).join(f'   <a href="index.html{h}"><small>{n}</small><span>{t}</span></a>' for h, n, t in note_links)}
   </div>
+  <div><b class="cat">Ⅴ. 연구비</b>
+   <a href="funding.html"><small>10</small><span>융복합성과 연구비</span></a>
+  </div>
   <p id="noHits" hidden>검색 결과 없음</p>
  </nav>
  <div class="private"><b class="cat">비공개</b>
@@ -339,7 +342,7 @@ page = f'''<!doctype html>
   <div>
    <p class="tag">융복합 연구지도 · 방법론</p>
    <h1>데이터 처리와<br><em>계산 방법</em></h1>
-   <p class="standfirst">어떤 논문을 골라 무엇을 기준으로 드문 결합을 판정했는지, 원자료부터 결과까지 차례로 정리함.</p>
+   <p class="standfirst">별도 재구성한 자료에서 분야 조합의 희소성을 측정함. 본문과 연구비 노트의 <a href="funding.html#rule">비인접 분야 판정 기준</a>은 별도로 제시함.</p>
    <dl class="props">{''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in props)}</dl>
   </div>
   {pipeline}

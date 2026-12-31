@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""연구 노트(index.html)의 '융합이 강한 독립분과' 항목을 만듦. 수치는 모두 analysis/disciplines/결과표에서 읽음.
+"""연구 노트(index.html)의 '독립분과별 분야 결합' 항목을 만듦. 수치는 모두 analysis/disciplines/결과표에서 읽음.
 
 사용법: python3 tools/build_disciplines.py
 """
@@ -73,7 +73,7 @@ dropped = [x.rsplit(' ', 1)[0] for x in total['500편 미만이라 뺀 분과'].
 found = '\n'.join(f"- <b>{g}</b> {len(r)}개 중 {sum(x['판정'] == '강함' for x in r)}개\n  - "
                   + join(f'<span class="keep">{x["분과"]} {hits(x)}</span>' for x in r if x['판정'] == '강함') for g, r in groups.items())
 body = [
-    f'<p class="lead">의공학처럼 학과가 따로 있으면서 다른 분야와 자주 결합하는 분과를 찾음. {len(rows)}개 분과 중 {len(strong)}개가 기준을 바꿔도 남음.</p>',
+    f'<p class="lead">이 절은 인접 분야까지 포함한 별도 분석임. 의공학처럼 학과가 따로 있으면서 다른 분야와 자주 결합하는 분과를 찾음. {len(rows)}개 분과 중 {len(strong)}개가 기준을 바꿔도 남음.</p>',
     row('강한 분과', f'{len(rows)}개 중 {len(strong)}개', items(found + f'''
 - 숫자는 {n_cond}개 조건 중 같은 계열에서 상위 1/3에 든 횟수임.
   - 논문이 적은 분과는 일부 조건을 계산하지 못해 분모가 작음.'''), jump='<a href="#disciplineTable" class="jump">전체 표 ↓</a>'),
@@ -87,7 +87,7 @@ body = [
   - 논문의 {known:.0f}%에서 학과를 확인함. 연구원과 기업, 학과를 적지 않은 논문은 빠짐.
   - {num(total['비교한 논문'])}편을 비교함. 500편 미만인 {len(dropped)}개({join(dropped)})는 제외함.
 - 방법론과 같이 공개본에서 다시 구성한 자료를 사용함. 본문의 분석 조건을 바꿔도 이 항목은 바뀌지 않음.''')),
-    row('융합의 네 신호', '토픽과 학술지 기준', items('''
+    row('분야 결합의 네 지표', '토픽과 학술지 기준', items('''
 - <b>다른 분야와 결합.</b> 점수 0.10 이상인 2·3순위 토픽이 26개 분야 중 다른 분야인 논문의 비중임.
 - <b>다른 영역과 결합.</b> 자연·공학, 생명, 보건의료, 사회의 경계를 넘은 논문의 비중임.
 - <b>다른 영역 지면.</b> 같은 학술지에 실린 다른 논문 중 영역이 다른 논문의 비중임.
@@ -139,7 +139,7 @@ body.append(details('disciplineTable', f'{len(rows)}개 분과 전체 표', ''.j
     '<div class="sources">' + ''.join(f'<a href="{BASE}/{f}.csv" download>{t}</a>' for f, t in (('결과표/분과별_요약', '전체 표 CSV'), ('결과표/조건별_순위', '조건별 순위 CSV'), ('결과표/참고문헌으로_다시', '참고문헌으로 다시 잰 표 CSV'), ('결과표/이름_대응과_비교', '이름 대응과 비교 CSV')))
     + f'<a href="https://github.com/Gahyoun/korea-interdisciplinary-atlas/tree/main/{BASE}">계산 코드</a></div>'))
 data = [{'name': r['분과'], 'group': r['계열'], 'strong': r['판정'] == '강함', 'verdict': r['판정'], 'hits': hits(r), 'n': int(r['논문 수']), 'near': float(r[near]), 'far': float(r[far])} for r in rows]
-section = ('  <section id="disciplines" class="chapter"><p class="tag">05 · 비교</p><h2>융합이 강한 독립분과</h2>\n' + '\n'.join(body)
+section = ('  <section id="disciplines" class="chapter"><p class="tag">05 · 비교</p><h2>독립분과별 분야 결합</h2>\n' + '\n'.join(body)
            + f'\n<script type="application/json" id="disciplineData">{json.dumps(data, ensure_ascii=False, separators=(",", ":"))}</script></section>\n')
 page = (ROOT / 'index.html').read_text(encoding='utf-8')
 page, n = re.subn(r'(<!-- disciplines: .*? -->\n).*?(  <!-- /disciplines -->)', lambda m: m[1] + section + m[2], page, flags=re.S)

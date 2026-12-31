@@ -1,0 +1,27 @@
+﻿id,field,name,base,area
+0,Agricultural and Biological Sciences,농생명과학,자연과학,생명·의학
+1,Arts and Humanities,인문예술,인문사회,인문사회
+2,"Biochemistry, Genetics and Molecular Biology",생화학·분자생물학,자연과학,생명·의학
+3,"Business, Management and Accounting",경영·회계,인문사회,인문사회
+4,Chemical Engineering,화학공학,공학,이공
+5,Chemistry,화학,자연과학,이공
+6,Computer Science,컴퓨터과학,공학,이공
+7,Decision Sciences,의사결정과학,인문사회,인문사회
+8,Dentistry,치의학,의학·보건,생명·의학
+9,Earth and Planetary Sciences,지구·행성과학,자연과학,이공
+10,"Economics, Econometrics and Finance",경제·금융,인문사회,인문사회
+11,Energy,에너지,공학,이공
+12,Engineering,공학,공학,이공
+13,Environmental Science,환경과학,자연과학,이공
+14,Health Professions,보건학,의학·보건,생명·의학
+15,Immunology and Microbiology,면역·미생물학,자연과학,생명·의학
+16,Materials Science,재료과학,공학,이공
+17,Mathematics,수학,자연과학,이공
+18,Medicine,의학,의학·보건,생명·의학
+19,Neuroscience,신경과학,자연과학,생명·의학
+20,Nursing,간호학,의학·보건,생명·의학
+21,"Pharmacology, Toxicology and Pharmaceutics",약리·독성학,의학·보건,생명·의학
+22,Physics and Astronomy,물리·천문학,자연과학,이공
+23,Psychology,심리학,인문사회,인문사회
+24,Social Sciences,사회과학,인문사회,인문사회
+25,Veterinary,수의학,의학·보건,생명·의학

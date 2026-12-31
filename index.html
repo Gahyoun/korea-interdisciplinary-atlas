@@ -8,12 +8,12 @@
   <title>대학과 연구소의 융복합 연구 | 융복합 연구지도</title>
   <meta name="description" content="국내 소속 주저자의 영문 논문에서 관측한 융복합 연구의 규모와 비중, 연구 분야의 조합을 비교한 연구 노트.">
   <link rel="stylesheet" href="style.css?v=note3">
-  <script src="data.js" defer></script>
-  <script src="figures.js?v=note1" defer></script>
-  <script src="math.js?v=paper3" defer></script>
+  <script src="distinct.js" defer></script>
+  <script src="figures.js?v=distance1" defer></script>
+  <script src="math.js?v=distance1" defer></script>
   <script src="nav.js?v=note2" defer></script>
   <script src="disciplines.js?v=note1" defer></script>
-  <script src="app.js?v=note2" defer></script>
+  <script src="app.js?v=distance1" defer></script>
   <script src="lock.js?v=note1" defer></script>
 </head>
 <body>
@@ -35,7 +35,7 @@
    <a href="#orgs"><small>02</small><span>대학과 연구소의 비교</span></a>
    <a href="#flows"><small>03</small><span>연구 분야의 결합</span></a>
    <a href="#topics"><small>04</small><span>토픽별 주저자의 소속</span></a>
-   <a href="#disciplines"><small>05</small><span>융합이 강한 독립분과</span></a>
+   <a href="#disciplines"><small>05</small><span>독립분과별 분야 결합</span></a>
   </div>
   <div><b class="cat">Ⅲ. 자료와 한계</b>
    <a href="#annual"><small>06</small><span>연도별 관측 범위</span></a>
@@ -44,6 +44,9 @@
   </div>
   <div><b class="cat">Ⅳ. 방법론</b>
    <a href="methods.html"><small>09</small><span>데이터 처리와 계산 방법</span></a>
+  </div>
+  <div><b class="cat">Ⅴ. 연구비</b>
+   <a href="funding.html"><small>10</small><span>융복합성과 연구비</span></a>
   </div>
   <p id="noHits" hidden>검색 결과 없음</p>
  </nav>
@@ -64,9 +67,9 @@
    <p class="tag">융복합 연구지도 · 연구 노트</p>
    <h1>대학과 연구소의<br><em>융복합 연구</em></h1>
    <p id="period"></p>
-   <p class="standfirst">융복합 논문을 더 많이 발표하는 곳은 전체 논문에서 융복합 연구의 비중도 더 높은가?</p>
+   <p class="standfirst">한 논문에 <b>서로 인접하지 않은 두 분야 이상</b>이 함께 나타나면 융복합 후보로 봄. <a href="funding.html#rule">물리와 반도체만 결합한 경우는 제외함.</a></p>
    <ul class="items" id="summary" aria-live="polite"></ul>
-   <p class="go"><a href="#orgs" class="cta">대학과 연구소의 비교 <span aria-hidden="true">↓</span></a><a href="#flows" class="jump">분야의 결합 ↓</a></p>
+   <p class="go"><a href="funding.html" class="cta">계열별 연구비 비교 →</a><a href="#orgs" class="jump">대학과 연구소 ↓</a></p>
   </div>
   <figure id="heroFig">
    <div class="plothead"><b>연도별 융복합 후보</b><select id="heroMetric" aria-label="첫 그림 표시 지표"><option value="share">비중</option><option value="count">편수</option></select></div>
@@ -78,6 +81,7 @@
   <section id="overview" class="chapter">
    <p class="tag">01 · 관측 범위</p>
    <h2>연구 질문과 자료</h2>
+   <div class="row"><div class="name"><h3>융복합성</h3><p>비인접 분야의 결합</p></div><ul class="items"><li>물리·재료·반도체공학은 같은 이공 분야군에 속함. 물리와 의학은 서로 다른 분야군에 속하며 인접 예외에도 해당하지 않음.</li><li>상위 세 토픽에서 점수가 0.10 이상인 분야 쌍을 모두 대조함. 조합이 드물다는 이유만으로 융복합에 포함하지 않음.</li></ul><a href="funding.html#rule" class="jump">조합별 판정 →</a></div>
    <p class="lead">대학과 독립 연구소의 논문 수가 다르면, 융복합 논문을 세는 것만으로는 각 집단에서 융복합 연구가 차지하는 비중을 알기 어려움.</p>
    <div class="row">
     <div class="name"><h3>비교하는 값</h3><p>규모와 구성</p></div>
@@ -93,10 +97,10 @@
    </div>
    <details id="candidateRule">
     <summary>융복합 후보를 정하는 식</summary>
-    <p>논문 <i>i</i>의 1·2순위 토픽이 속한 분야를 각각 <i>F</i><sub>i1</sub>, <i>F</i><sub>i2</sub>로, 2순위 토픽 점수를 <i>s</i><sub>i2</sub>로 둠.</p>
+    <p>논문 <i>i</i>의 상위 세 토픽 중 점수 0.10 이상인 고유 분야의 집합을 <i>F</i><sub>i</sub>로, 비인접 분야 쌍의 목록을 <i>E</i>로 둠.</p>
     <div data-formula="flag"></div>
     <ul class="items">
-     <li>두 분야가 다르고 2순위 점수가 0.10 이상이면 <i>D</i><sub>i</sub>가 1임.
+     <li>서로 다른 두 분야가 비인접 쌍 목록에 한 번이라도 함께 있으면 <i>D</i><sub>i</sub>가 1임.
       <ul><li>한 조건이라도 충족하지 못하거나 판정 정보가 부족하면 0으로 둠.</li></ul></li>
      <li>전체 분석 대상 <i>N</i>편 중 이 조건을 충족하는 <i>M</i>편의 비율을 <i>p</i>로 표시함.
       <ul><li>판정 정보가 부족한 논문도 분모에 포함함.</li></ul></li>
@@ -184,7 +188,7 @@
    <p class="tag">03 · 비교</p>
    <h2>한 논문에 함께 나타난 연구 분야</h2>
    <div class="row">
-    <div class="name"><h3>분야 조합</h3><p>1·2순위 토픽의 분야</p></div>
+    <div class="name"><h3>분야 조합</h3><p>논문당 대표 조합 하나</p></div>
     <ul class="items"><li id="pairNote"></li></ul>
     <a href="#pairDetails" class="jump">전체 조합 ↓</a>
    </div>
@@ -195,7 +199,7 @@
    <div class="row">
     <div class="name"><h3>조합의 비중</h3><p>후보 편수 대비</p></div>
     <div>
-     <ul class="items"><li>왼쪽 분야 <i>A</i>가 1순위이고 오른쪽 분야 <i>B</i>가 2순위인 편수를 <i>n</i><sub>AB</sub>로 둠.
+     <ul class="items"><li>비인접 쌍이 여러 개이면 1·2순위, 1·3순위, 2·3순위 순으로 한 쌍만 남김. 이 중 왼쪽 분야 <i>A</i>의 순위가 오른쪽 분야 <i>B</i>보다 높은 편수를 <i>n</i><sub>AB</sub>로 둠.
       <ul><li>두 순서를 합친 편수를 전체 융복합 후보 <i>M</i>으로 나눔.</li></ul></li></ul>
      <div data-formula="pairs"></div>
      <ul class="items"><li id="pairMeaning"></li></ul>
@@ -237,12 +241,12 @@
   </section>
 
   <!-- disciplines: tools/build_disciplines.py로 만듦. 직접 고치지 않음. -->
-  <section id="disciplines" class="chapter"><p class="tag">05 · 비교</p><h2>융합이 강한 독립분과</h2>
-<p class="lead">의공학처럼 학과가 따로 있으면서 다른 분야와 자주 결합하는 분과를 찾음. 53개 분과 중 12개가 기준을 바꿔도 남음.</p>
+  <section id="disciplines" class="chapter"><p class="tag">05 · 비교</p><h2>독립분과별 분야 결합</h2>
+<p class="lead">이 절은 인접 분야까지 포함한 별도 분석임. 의공학처럼 학과가 따로 있으면서 다른 분야와 자주 결합하는 분과를 찾음. 53개 분과 중 12개가 기준을 바꿔도 남음.</p>
 <div class="row"><div class="name"><h3>강한 분과</h3><p>53개 중 12개</p></div><div><ul class="items"><li><b>공학</b> 21개 중 6개<ul><li><span class="keep">의공학 30/30</span>, <span class="keep">생명공학 30/30</span>, <span class="keep">산업공학 30/30</span>, <span class="keep">안전·방재공학 24/28</span>, <span class="keep">도시·교통공학 23/30</span>, <span class="keep">인공지능공학 19/25</span></li></ul></li><li><b>자연과학</b> 15개 중 4개<ul><li><span class="keep">생명과학 26/30</span>, <span class="keep">식품공학 25/30</span>, <span class="keep">식품영양학 25/30</span>, <span class="keep">산림학 22/30</span></li></ul></li><li><b>의학·보건</b> 9개 중 1개<ul><li><span class="keep">약학 26/30</span></li></ul></li><li><b>인문사회</b> 8개 중 1개<ul><li><span class="keep">언론·방송·매체학 22/30</span></li></ul></li><li>숫자는 30개 조건 중 같은 계열에서 상위 1/3에 든 횟수임.<ul><li>논문이 적은 분과는 일부 조건을 계산하지 못해 분모가 작음.</li></ul></li></ul></div><a href="#disciplineTable" class="jump">전체 표 ↓</a></div>
 <figure id="disciplineFig"><div class="plothead"><b>분과별 결합 비중</b><select id="disciplineGroup" aria-label="그림 3에 표시할 계열"><option value="">전체 계열</option><option>공학</option><option>자연과학</option><option>의학·보건</option><option>인문사회</option></select></div><div id="disciplinePlot"></div><figcaption><b>그림 3. 분과별 결합 비중.</b> 진한 점은 다른 영역, 옅은 점은 다른 분야와 결합한 논문의 비중임. 파란색은 강한 분과임. 오른쪽 숫자는 계열 안 상위 1/3에 든 조건 수임.</figcaption></figure>
 <div class="row"><div class="name"><h3>비교 대상</h3><p>학과가 따로 있는 분과</p></div><div><ul class="items"><li>4년제 대학에 학과 소계열이 있는 분과를 독립분과로 봄.<ul><li>논문에 적힌 주저자의 소속을 <a href="https://github.com/Gahyoun/korea-university-department-evolution">학교별 국문·영문 학과명</a>과 맞춰 분과를 정함.</li><li>논문의 75%에서 학과를 확인함. 연구원과 기업, 학과를 적지 않은 논문은 빠짐.</li><li>650,100편을 비교함. 500편 미만인 11개(문헌정보학, 회계학, 금융·보험학, 지리·지역학, 법학, 사회학, 정치외교학, 인류학, 언어학, 역사·고고학, 철학)는 제외함.</li></ul></li><li>방법론과 같이 공개본에서 다시 구성한 자료를 사용함. 본문의 분석 조건을 바꿔도 이 항목은 바뀌지 않음.</li></ul></div></div>
-<div class="row"><div class="name"><h3>융합의 네 신호</h3><p>토픽과 학술지 기준</p></div><div><ul class="items"><li><b>다른 분야와 결합.</b> 점수 0.10 이상인 2·3순위 토픽이 26개 분야 중 다른 분야인 논문의 비중임.</li><li><b>다른 영역과 결합.</b> 자연·공학, 생명, 보건의료, 사회의 경계를 넘은 논문의 비중임.</li><li><b>다른 영역 지면.</b> 같은 학술지에 실린 다른 논문 중 영역이 다른 논문의 비중임.</li><li><b>상대 분야의 폭.</b> 결합 수를 60건으로 맞췄을 때, 상대 분야가 몇 개에 고르게 퍼진 것과 같은지를 나타냄.</li></ul></div></div>
+<div class="row"><div class="name"><h3>분야 결합의 네 지표</h3><p>토픽과 학술지 기준</p></div><div><ul class="items"><li><b>다른 분야와 결합.</b> 점수 0.10 이상인 2·3순위 토픽이 26개 분야 중 다른 분야인 논문의 비중임.</li><li><b>다른 영역과 결합.</b> 자연·공학, 생명, 보건의료, 사회의 경계를 넘은 논문의 비중임.</li><li><b>다른 영역 지면.</b> 같은 학술지에 실린 다른 논문 중 영역이 다른 논문의 비중임.</li><li><b>상대 분야의 폭.</b> 결합 수를 60건으로 맞췄을 때, 상대 분야가 몇 개에 고르게 퍼진 것과 같은지를 나타냄.</li></ul></div></div>
 <div class="row"><div class="name"><h3>판정</h3><p>조건 30개</p></div><div><ul class="items"><li>같은 계열의 분과끼리 비교함.</li><li>조건의 2/3 이상에서 계열 안 상위 1/3에 들면 강함, 1/3 이상이면 조건에 따라 다름으로 둠.</li></ul></div><a href="#disciplineRules" class="jump">조건 목록 ↓</a></div>
 <div class="verdict"><h3>결과</h3><dl><div><dt>발견</dt><dd><ul class="items"><li>의공학과 논문 3,775편 중 14.2%가 생명·보건의료·사회 영역과 결합함. 이 비중은 조건을 바꿔도 공학 1위임.<ul><li>기계공학은 2.8%, 전기·전자공학은 1.8%, 전체 논문은 6.8%임.</li><li>계열을 나누지 않고 53개를 한꺼번에 비교해도 30개 조건 모두에서 상위 1/3에 듦.</li></ul></li><li>참고문헌, 같은 대학의 학과명, 가장 큰 대학 제외의 세 검사를 모두 통과한 분과는 8개임.<ul><li>의공학, 생명공학, 산업공학, 도시·교통공학, 식품공학, 식품영양학, 산림학, 약학</li></ul></li><li>네 신호 중 어느 하나를 빼도 10개는 강함으로 남음.<ul><li>인공지능공학, 언론·방송·매체학은 기준선에 걸쳐 있음.</li></ul></li><li>토픽 대신 참고문헌의 분야로 다시 재도 12개 중 9개가 계열 안 상위 1/3에 남음.<ul><li>인공지능공학, 생명과학, 언론·방송·매체학은 빠짐.</li></ul></li></ul></dd></div><div><dt>순진한 해석</dt><dd><ul class="items"><li>12개 분과가 가장 융합적인 학문임.</li></ul></dd></div><div><dt>다시 볼 해석</dt><dd><ul class="items"><li>분과를 무엇으로 정하는지에 따라 목록이 바뀜.<ul><li>학과 대신 이름이 비슷한 OpenAlex 세부분야로 정하면, 실제 학과와 같은 논문이 38%뿐임. 학과를 확인한 OpenAlex 의공학 논문 중 의공학과가 쓴 것은 3%임.</li><li>두 방법에서 모두 강한 분과는 10개임. 환경학, 통계학, 심리학, 교육학, 역사·고고학은 이름으로 정했을 때만 강했음.</li></ul></li><li>결합이 잦아도 상대가 이웃 분야이면 강함에 들지 않음.<ul><li>화학공학은 14.6%가 다른 분야와 결합하지만, 다른 영역과는 4.0%임.</li></ul></li></ul></dd></div><div><dt>뒤집히는 조건</dt><dd><ul class="items"><li>같은 대학의 학과명과 정확히 맞은 논문만 쓰는 경우.<ul><li>언론·방송·매체학은 빠지고 재활치료가 들어옴. 안전·방재공학은 500편 미만이 됨.</li></ul></li><li>분과마다 논문이 가장 많은 대학을 빼는 경우.<ul><li>언론·방송·매체학은 빠지고 건축학·건축공학, 보건학·보건관리가 들어옴. 안전·방재공학, 인공지능공학은 500편 미만이 됨.</li></ul></li><li>학과가 속한 계열의 영역도 자기 영역으로 보는 경우. 다른 영역과 결합한 비중이 줄어듦.<ul><li>도시·교통공학 6.3% → 3.7%, 식품영양학 14.5% → 7.7%, 산업공학 10.0% → 5.3%</li></ul></li><li>소계열이 정해지지 않은 융합학과를 분과로 나눠 넣는 경우. 지금은 빠져 있음.</li></ul></dd></div></dl></div>
 <div class="row caution"><div class="name"><h3>해석 범위</h3></div><div><ul class="items"><li>주저자의 학과를 기준으로 함. 공저자의 학과는 보지 않음.<ul><li>의대의 기초교실과 병원은 대부분 의학으로 묶임.</li></ul></li><li>같은 이름의 학과도 대학마다 소계열이 다를 수 있음. 대학별 공시를 따름.</li><li>인문사회는 국제 학술지에 실린 논문만 포함함.</li><li>결합 비중은 연구의 질이나 실제 협업을 나타내지 않음.</li></ul></div></div>
@@ -271,7 +275,7 @@
    <p class="tag">07 · 자료와 한계</p>
    <h2>분류 기준과 한계</h2>
    <p id="scope" class="lead"></p>
-   <p class="go"><a href="methods.html" class="jump">데이터 처리와 계산 방법 전체 →</a></p>
+   <p class="go"><a href="methods.html" class="jump">별도 재구성 자료의 분석 방법 →</a></p>
    <div class="row">
     <div class="name"><h3>논문</h3><p>선별과 대조</p></div>
     <ul class="items">
@@ -291,9 +295,9 @@
     </ul>
    </div>
    <div class="row">
-    <div class="name"><h3>토픽 분류</h3><p>2순위 점수 0.10 이상</p></div>
+    <div class="name"><h3>토픽 분류</h3><p>상위 세 토픽 · 0.10 이상</p></div>
     <ul class="items">
-     <li>OpenAlex 토픽을 점수순으로 정렬해 상위 두 토픽의 분야가 다르고 2순위 점수가 0.10 이상이면 융복합 후보로 분류함.
+     <li>OpenAlex 상위 세 토픽에서 점수 0.10 이상인 서로 다른 분야를 추림. 이공, 생명·의학, 인문사회 중 분야군이 다르고 11개 인접 예외에 속하지 않는 쌍이 있으면 융복합 후보로 분류함. <a href="funding.html#rule">분야군과 예외 확인</a>
       <ul><li>토픽이 두 개 미만인 논문도 전체 분석 대상에 포함함.</li></ul></li>
      <li>토픽 순위는 지식 전파의 방향이나 연구의 질을 나타내지 않음.
       <ul><li>실제 협업이나 학문 간 통합 수준은 별도 확인이 필요함.</li></ul></li>

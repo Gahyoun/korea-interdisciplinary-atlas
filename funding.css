@@ -1,0 +1,33 @@
+#main,.foot{max-width:109rem}
+.opening{padding:4rem 0 2.6rem}
+.opening .standfirst{font-size:1.7rem;max-width:77rem;margin-bottom:1.4rem}
+.opening .items{max-width:87rem}
+#page .chapter{padding:3.4rem 0}
+#page .row{grid-template-columns:minmax(15rem,23%) minmax(0,1fr)}
+#page .row:last-child{padding-bottom:0}
+#page .row .items{max-width:72rem}
+#page .scenario,#page .sources,.pairpicker{display:flex;align-items:center;flex-wrap:wrap;gap:1rem 1.6rem}
+.scenario label,.pairpicker label,.sources{font-size:1.4rem;font-weight:700}
+#scopeNote{margin:.8rem 0 1.5rem}
+#page .fund-chart{padding:1.1rem 0 0}
+#contrast,#decision{line-height:1.8;font-weight:700;font-size:1.45rem;margin-top:1.2rem}
+#decision{color:var(--link)}
+#page .scroll+.fine,#frequency{margin:.6rem 0 1.9rem}
+#page details+.row{margin-top:2.4rem}
+#page .sources{margin:1.6rem 0;border-top:1px solid var(--line);padding-top:2.4rem}
+.pairpicker{margin-top:1.8rem;align-items:flex-end;gap:1.4rem}
+.pairpicker span{line-height:3.8rem}
+.pairpicker select{display:block;margin-top:.4rem}
+#rule .standfirst{max-width:72rem}
+#bridges{columns:2}
+#page .scroll table{font-size:1.4rem}
+@media(max-width:720px){
+ #page .row{grid-template-columns:1fr;gap:1rem}
+ .opening{padding:2.8rem 0 2rem}
+ #page .chapter{padding:2.6rem 0}
+ #bridges{columns:1}
+ .pairpicker{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:.8rem}
+ .pairpicker select{width:100%;padding:.5rem .3rem;font-size:1.3rem}
+ #page .scroll table{font-size:1.28rem}
+}
+@media print{#page details>*{display:block}#page .scroll{overflow:visible}#page .scroll table{font-size:9pt}}

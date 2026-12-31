@@ -128,7 +128,7 @@ const Figures = (() => {
   const nameSize=narrow?Math.min(14.5,(w-12)/longest):Math.min(15.5,(x0-pad-5)/longest);
   if(!narrow){
    text(pad,start+14,'분야 A × 분야 B',14);
-   text(x0,start+14,split?'1순위 토픽의 분야':'후보 편수',14);
+   text(x0,start+14,split?'쌍 내 상위 분야':'후보 편수',14);
    text(w-pad-85,start+14,'편수',14,muted,'end');
    text(w-pad,start+14,'비중',14,muted,'end');
    line(pad,start+26,w-pad,start+26);
@@ -155,7 +155,7 @@ const Figures = (() => {
   if(printInfo){
    line(pad,bottom+6,w-pad,bottom+6);
    text(pad,bottom+34,'주. 분야 순서가 바뀐 논문은 한 조합으로 합침. 후보 '+number(total)+'편 중 각 조합의 비중을 표시함.',13);
-   text(pad,bottom+57,'진한 색은 왼쪽 분야(A), 연한 색은 오른쪽 분야(B)가 1순위인 논문 수임. 토픽 순위는 OpenAlex 점수 기준임.',13);
+   text(pad,bottom+57,'진한 색은 왼쪽 분야(A), 연한 색은 오른쪽 분야(B)의 순위가 더 높은 논문 수임. 논문마다 비인접 쌍 한 개를 셈.',13);
    text(pad,bottom+80,'자료. OpenAlex 논문과 발행연도별 저널 목록을 대조함. 저널 목록의 연도별 확보 범위에 차이가 있음.',13);
    text(pad,bottom+103,'융복합 연구지도   ·   gahyoun.github.io/korea-interdisciplinary-atlas/',12);
   }

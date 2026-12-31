@@ -9,7 +9,7 @@ const limit=6;
 function table(headers,rows,label){
  return '<table aria-label="'+label+'"><thead><tr>'+headers.map(a=>'<th scope="col">'+a+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr><th scope="row">'+r[0]+'</th>'+r.slice(1).map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
 }
-const pairHeads=['1순위 분야','2순위 분야','논문 수','후보 내 비중'];
+const pairHeads=['대표 조합 내 상위 분야','대표 조합 내 하위 분야','논문 수','후보 내 비중'];
 // All editorial statements are computed from the current aggregation.
 const share=(m,n)=>(100*m/n).toFixed(2)+'%';
 const scope=()=>[selected('year'),selected('index'),selected('role')].join(' · ');
@@ -51,14 +51,14 @@ function reading(){
  const edition=['SCIE 또는 SSCI','SCIE','SSCI'][ed],who=['제1저자 또는 교신저자','제1저자','교신저자'][role];
  $('period').textContent=[date,selected('index'),selected('role')].join(' · ');
 
- $('definition').innerHTML='<li>'+date+' 발행 영문 논문 중 '+who+'의 국내 소속이 확인되고, 해당 연도 '+edition+' 저널 목록과 일치한 <strong>'+fmt(x.n)+'편</strong>을 분석함.<ul><li>OpenAlex의 상위 두 토픽이 서로 다른 분야에 속하고 2순위 점수가 0.10 이상인 <strong>'+fmt(x.m)+'편('+pct(x.m,x.n)+')</strong>을 융복합 후보로 분류함.</li><li>저널 단위로 대조한 결과임. 연도에 따라 일부 목록만 확보됨. <a href="#annual">관측 범위 확인</a></li></ul></li>';
+ $('definition').innerHTML='<li>'+date+' 발행 영문 논문 중 '+who+'의 국내 소속이 확인되고, 해당 연도 '+edition+' 저널 목록과 일치한 <strong>'+fmt(x.n)+'편</strong>을 분석함.<ul><li>상위 세 토픽에서 점수 0.10 이상인 비인접 분야 쌍이 확인된 <strong>'+fmt(x.m)+'편('+share(x.m,x.n)+')</strong>을 융복합 후보로 분류함.</li><li>저널 단위로 대조한 결과임. 연도에 따라 일부 목록만 확보됨. <a href="#annual">관측 범위 확인</a></li></ul></li>';
  compare();
  const {u,r,gap}=measures(x);
- $('summary').innerHTML='<li>전체 '+fmt(x.n)+'편 중 융복합 후보는 <b>'+fmt(x.m)+'편('+pct(x.m,x.n)+')</b>임.<ul><li>후보 편수는 대학이 독립 연구소의 <b>'+(u.m/r.m).toFixed(1)+'배</b>임.</li><li>'+(Math.abs(gap)<.01?'두 유형의 후보 비중 차이는 0.01%p 미만임.':'후보 비중은 '+(gap>0?'독립 연구소':'대학')+'에서 <b>'+Math.abs(gap).toFixed(2)+'%p</b> 높음.')+'</li></ul></li>';
+ $('summary').innerHTML='<li>전체 '+fmt(x.n)+'편 중 융복합 후보는 <b>'+fmt(x.m)+'편('+share(x.m,x.n)+')</b>임.<ul><li>후보 편수는 대학이 독립 연구소의 <b>'+(u.m/r.m).toFixed(1)+'배</b>임.</li><li>'+(Math.abs(gap)<.01?'두 유형의 후보 비중 차이는 0.01%p 미만임.':'후보 비중은 '+(gap>0?'독립 연구소':'대학')+'에서 <b>'+Math.abs(gap).toFixed(2)+'%p</b> 높음.')+'</li></ul></li>';
  $('meaning').textContent=(Math.abs(gap)<.01?'두 유형의 비중 차이가 0.01%p 미만임.':(gap>0?'양수이므로 독립 연구소':'음수이므로 대학')+'에서 후보 비중이 더 높음.')+' 반올림 전 비율로 차이를 구하므로 표시된 두 비율을 뺀 값과 끝자리가 다를 수 있음.';
  const pair=topPairs()[0];
  renderMath(x,pair);
- $('pairMeaning').textContent='‘'+pair.left+' × '+pair.right+'’의 경우 두 분야가 각각 1순위인 논문이 '+fmt(pair.ab)+'편과 '+fmt(pair.ba)+'편임. 이 비중은 융복합 후보 안에서의 구성비이므로 각 분야 전체 논문의 융복합 비율과 구별함.';
+ $('pairMeaning').textContent='‘'+pair.left+' × '+pair.right+'’의 경우 각 분야가 상대 분야보다 상위인 논문이 '+fmt(pair.ab)+'편과 '+fmt(pair.ba)+'편임. 이 비중은 융복합 후보 안에서의 구성비이므로 각 분야 전체 논문의 융복합 비율과 구별함.';
  const t=x.topics[0],top=t?D.topics[t[0]]:'';
  $('topicNote').textContent='융복합 후보 '+fmt(x.m)+'편에서 국내 소속 주저자 ID '+fmt(x.auth)+'개, 기관 ID '+fmt(x.inst)+'개를 확인함.';
  $('case').textContent=t?'‘'+top+'’을 1순위 토픽으로 분류한 후보는 '+fmt(t[2])+'편임. 이 중 대학 소속은 '+fmt(t[6].U||0)+'편, 독립 연구소 소속은 '+fmt(t[6].R||0)+'편임. 두 소속이 함께 확인되면 양쪽에 집계함.':'선택 조건에서 5편 이상 관측된 토픽이 없음.';
@@ -78,14 +78,14 @@ function topPairs(){
 }
 function flow(){
  const pairs=topPairs(), r=pairs[0];
- const header=['분야 A × 분야 B','A가 1순위','B가 1순위','합계','후보 내 비중'];
+ const header=['분야 A × 분야 B','A가 상위','B가 상위','합계','후보 내 비중'];
  const rows=pairs.map(t=>[esc(t.left)+' × '+esc(t.right),fmt(t.ab),fmt(t.ba),fmt(t.total),pct(t.total,x.m)]);
  $('allPairs').innerHTML=table(header,rows,'전체 분야 조합과 토픽 순위별 편수');
  $('pairNote').textContent=r?'토픽의 순서가 바뀌어도 분야가 같으면 한 조합으로 묶음. 예를 들어 ‘'+r.left+' × '+r.right+'’ 조합은 전체 후보 '+fmt(x.m)+'편 중 '+fmt(r.total)+'편('+pct(r.total,x.m)+')임.':'관측된 조합이 없음.';
  const split=$('pairMetric').value==='rank';
  const width=$('ranked').clientWidth;
  $('ranked').replaceChildren(Figures.combinations(pairs.slice(0,5),x.m,width,split));
- $('pairCaption').textContent=(split?'진한 색은 왼쪽 분야(A), 연한 색은 오른쪽 분야(B)가 1순위 토픽인 논문 수임.':'막대 길이는 후보 논문 수에 비례함.')+' 비중은 선택한 전체 후보 중 각 조합이 차지하는 비율임.';
+ $('pairCaption').textContent=(split?'진한 색은 왼쪽 분야(A), 연한 색은 오른쪽 분야(B)의 토픽 순위가 더 높은 논문 수임.':'막대 길이는 후보 논문 수에 비례함.')+' 비중은 선택한 전체 후보 중 각 조합이 차지하는 비율임.';
 }
 // The opening figure repeats one panel of figure 1 at a glance.
 function drawHero(){
@@ -120,7 +120,7 @@ function drawTrend(){
  show(document.activeElement===slider);
  const higher=series.filter(d=>d.gap>0).length;
  const qualifier=series.some(d=>d.r.n<100)?'연구소 논문이 100편 미만인 해가 있음. ':'';
- const result=mode==='count'?'매년 대학에서 후보 편수가 더 많음. ':(higher===16?'매년':'16개 연도 중 '+higher+'개 연도에서')+' 독립 연구소의 후보 비중이 더 높음. ';
+ const result=mode==='count'?'16개 연도 중 '+series.filter(d=>d.u.m>d.r.m).length+'개 연도에서 대학의 후보 편수가 더 많음. ':(higher===16?'매년':'16개 연도 중 '+higher+'개 연도에서')+' 독립 연구소의 후보 비중이 더 높음. ';
  $('trendName').textContent='그림 1. 연도별 융복합 후보 '+(mode==='count'?'편수':mode==='share'?'비중':'편수와 비중')+'(2010–2025년).';
  $('trendNote').textContent=result+qualifier+'두 소속이 함께 확인된 논문은 '+compareName()+'함.';
 }
@@ -169,7 +169,7 @@ function update(){
  const yr=+$('year').value,ed=+$('index').value;
  const incomplete=!yr||([2011,2012,2013].includes(yr)&&ed!==2)||([2017,2018,2020].includes(yr)&&ed!==1);
  $('scope').textContent='발행연도별 저널 목록과 ISSN이 일치한 관측치임. '+(incomplete?'선택 기간에 부분 목록이 포함됨. ':'')+'개별 논문의 WoS 등재 여부는 별도 확인이 필요함.';
- $('sensitivity').textContent='현재 조건에서 상위 두 토픽이 모두 확인된 논문은 '+fmt(x.el)+'편임. 2순위 점수 기준을 0.20 이상으로 높이면 융복합 후보는 '+fmt(x.m20)+'편('+pct(x.m20,x.n)+')임.';
+ $('sensitivity').textContent='현재 조건에서 점수 0.10 이상인 1순위 분야를 확인한 논문은 '+fmt(x.el)+'편임. 토픽별 점수 기준을 0.20 이상으로 높이면 융복합 후보는 '+fmt(x.m20)+'편('+pct(x.m20,x.n)+')임.';
  $('supplement').textContent='현재 조건에서 NTIS로 저널 식별자를 보완한 논문은 '+fmt(x.supp)+'편('+pct(x.supp,x.n)+')임.';
  const rows=Object.entries(sec).filter(([s])=>x.sectors[s]);
 
@@ -199,7 +199,7 @@ function saveNote(){
   '## 기관별 비교','',list('intro'),'',
   mdTable('focusTable'),'', $('comparison').textContent,'',
   '## 수식과 해석','',
-  '논문 i의 상위 두 토픽이 속한 분야를 순서대로 Fᵢ₁, Fᵢ₂로 두고 2순위 토픽 점수를 sᵢ₂로 둠. 판정 정보가 빠지면 Dᵢ를 0으로 처리함.','',
+  '논문 i의 상위 세 토픽 중 점수 0.10 이상인 고유 분야의 집합을 Fᵢ로 둠. 이공, 생명·의학, 인문사회 경계를 넘고 인접 예외가 아닌 분야 쌍의 집합을 E로 둠. 후보는 한 편당 한 번만 셈. [분류표](https://gahyoun.github.io/korea-interdisciplinary-atlas/funding.html#rule)','',
   equation('flag'),'N은 전체 분석 대상 논문 수, M은 융복합 후보 수임.','',equation('pool'),$('sensitivity').textContent,'',
   'P는 해당 소속의 논문 집합, U는 대학, R은 독립 연구소임.','',equation('basis'),
   '대학의 후보 수를 독립 연구소의 후보 수로 나눈 배율임.','',equation('multiple'),
@@ -208,7 +208,7 @@ function saveNote(){
   $('meaning').textContent,'',
   '두 소속이 겹치는 논문 집합 C를 각 유형에서 제외한 비중임.','',equation('exclusive'),
   '- '+$('rates').textContent,'- '+$('overlap').textContent,'- '+$('limits').textContent,'',
-  '## 분야 결합과 주저자 소속','','- '+$('pairNote').textContent,
+  '## 분야 결합과 주저자 소속','','비인접 쌍 중 1·2, 1·3, 2·3순위 순으로 대표 쌍을 정함. n_AB는 A가 B보다 상위인 논문 수임.','- '+$('pairNote').textContent,
   '',equation('pairs'),$('pairMeaning').textContent,'',
   '- '+$('topicNote').textContent,'- '+$('case').textContent,'',
   '## 연도별 기관 비교','','2010–2025년 전 기간에 선택한 저널 색인과 저자 조건을 적용함. 대학·연구소 모두에 해당하는 논문은 '+compareName()+'함.','',
@@ -225,8 +225,8 @@ function csv(name,rows){
  saveFile(name+'.csv','text/csv','\uFEFF'+body);
 }
 $('export').onclick=()=>{
- const head=['발행 연도','색인','저자','분석 대상 논문','융복합 후보','비중','후보 주저자 ID','후보 소속 기관','두 토픽 관측','0.20 기준 후보','두 색인 일치','NTIS 보완'];
- csv('분야결합_'+k,[head,[selected('year'),selected('index'),selected('role'),x.n,x.m,pct(x.m,x.n),x.auth,x.inst,x.el,x.m20,x.dual,x.supp],[],sectHeaders,...Object.entries(x.sectors).map(([s,[n,m,a]])=>[sec[s],n,m,a,pct(m,n)]),[],pairHeads,...x.pairs.map(([a,b,n])=>[field(a),field(b),n,pct(n,x.m)])]);
+ const head=['발행 연도','색인','저자','분석 대상 논문','융복합 후보','비중','후보 주저자 ID','후보 소속 기관','1순위 0.10 이상','0.20 기준 후보','두 색인 일치','NTIS 보완'];
+ csv('분야결합_'+k,[head,[selected('year'),selected('index'),selected('role'),x.n,x.m,share(x.m,x.n),x.auth,x.inst,x.el,x.m20,x.dual,x.supp],[],sectHeaders,...Object.entries(x.sectors).map(([s,[n,m,a]])=>[sec[s],n,m,a,pct(m,n)]),[],pairHeads,...x.pairs.map(([a,b,n])=>[field(a),field(b),n,pct(n,x.m)])]);
 };
 $('exportTopics').onclick=()=>csv('토픽별기관_'+k,[['기간','색인','주저자','토픽','분야','논문','주저자 ID','기관 수','대학 논문','연구소 논문','의료기관 논문','기업 논문','기타 논문','기관명','유형','기관 논문','기관 주저자 ID'],...filtered.flatMap(([t,f,n,a,h,ls,types={}])=>(ls.length?ls:[[]]).map(([id,s,m,v])=>[selected('year'),selected('index'),selected('role'),D.topics[t],field(f),n,a,h,...Object.keys(sec).map(s=>types[s]||0),D.orgs[id],sec[s],m,v]))]);
 $('exportAnnual').onclick=()=>csv('연도별_관측범위_2010_2025',[[...annualHeaders,'영문 논문','국내 제1저자','국내 교신저자','두 조건 동시','저널 ISSN 확인','목록 주의'],...annualRows.map((r,i)=>{const y=D.years[i];return [...r,y.eng,y.first_kr,y.corr_kr,y.both_kr,y.venue,[2011,2012,2013].includes(r[0])?'SCIE 부분':[2017,2018,2020].includes(r[0])?'SSCI 부분':r[0]===2010?'SCIE JCR 대조':'']})]);

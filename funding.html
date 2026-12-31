@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7f8fb">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>융복합성과 연구비 | 융복합 연구지도</title>
+  <meta name="description" content="비인접 분야가 결합한 논문에 연결된 NTIS 연차과제의 정부연구비를 주저자 소속 계열별로 비교함.">
+  <link rel="stylesheet" href="style.css?v=note3">
+  <link rel="stylesheet" href="funding-charts.css">
+  <link rel="stylesheet" href="funding.css">
+  <script src="nav.js?v=note2" defer></script>
+  <script src="analysis/funding/summary.js" defer></script>
+  <script src="funding-charts.js" defer></script>
+  <script src="funding.js" defer></script>
+  <script src="lock.js?v=note1" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+<aside id="rail" aria-label="연구 노트 탐색">
+ <div class="rail-top">
+  <a href="index.html" class="wordmark"><svg viewBox="0 0 34 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#4361EE"/><circle cx="22" cy="12" r="10" fill="#F15BB5"/><path d="M17 3.35a10 10 0 0 1 0 17.3 10 10 0 0 1 0-17.3Z" fill="#9B5DE5"/></svg>융복합 연구지도</a>
+  <button id="closeMenu" aria-label="목차 닫기">✕</button>
+ </div>
+ <label class="search"><input type="search" id="find" placeholder="노트 검색　⌘ K" aria-label="노트 검색" aria-keyshortcuts="Meta+k Control+k"></label>
+ <nav id="toc" aria-label="연구 노트 목차">
+  <div><b class="cat">연구 노트</b>
+   <a href="index.html"><small>←</small><span>대학과 연구소의 비교</span></a>
+   <a href="#top" aria-current="location"><small>10</small><span>융복합성과 연구비</span></a>
+  </div>
+  <div><b class="cat">이 노트의 목차</b>
+   <a href="#distribution"><small>01</small><span>계열별 연구비 분포</span></a>
+   <a href="#links"><small>02</small><span>논문과 과제의 연결</span></a>
+   <a href="#rule"><small>03</small><span>분야 쌍 판정 기준</span></a>
+   <a href="#methods"><small>04</small><span>자료와 해석</span></a>
+  </div>
+  <p id="noHits" hidden>검색 결과 없음</p>
+ </nav>
+ <div class="private"><b class="cat">비공개</b>
+  <button data-unlock aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11H19V21H5Z M8 11V7a4 4 0 0 1 8 0V11 M12 15V17"/></svg><span>비공개 노트</span></button>
+ </div>
+</aside>
+<button id="shade" aria-label="목차 닫기" tabindex="-1" hidden></button>
+<header id="top">
+ <button id="menu" aria-label="목차 열기 또는 접기" aria-controls="rail" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5H21 M3 12H21 M3 19H21"/></svg></button>
+ <a href="index.html" class="home">융복합 연구지도</a><span class="slash" aria-hidden="true">/</span><span id="where">융복합성과 연구비</span>
+ <a href="methods.html" class="ref">방법론</a>
+ <button id="unlock" data-unlock aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11H19V21H5Z M8 11V7a4 4 0 0 1 8 0V11 M12 15V17"/></svg>비공개 노트</button>
+</header>
+<main id="main" tabindex="-1">
+ <article id="page">
+  <header class="opening">
+   <p class="tag">연구 노트 10　·　2016–2023년 발행 논문</p>
+   <h1>융복합 연구의 <em>연구비</em>는 얼마나 다른가?</h1>
+   <p class="standfirst">공학에서 융복합 논문에 연결된 연차과제의 정부연구비 중앙값은 <b>1억 8,600만 원</b>임. 단일 분야와 비교하면 6,600만 원, 인접 분야와 비교하면 약 885만 원 더 큼.</p>
+   <ul class="items">
+    <li><b>융복합성</b>은 한 논문에서 서로 인접하지 않은 두 분야 이상이 결합한 것으로 정의함. 융합과 복합은 한 범주로 묶음.
+     <ul><li>물리·반도체만 다룬 경우는 제외함. 물리와 의학의 결합은 포함함. <a href="#rule">분야 쌍 판정 기준 ↓</a></li></ul>
+    </li>
+    <li>주저자의 소속으로 계열을 나누고, NTIS에 해당 논문을 성과로 등록한 과제의 연간 정부연구비를 비교함.</li>
+   </ul>
+  </header>
+  <section id="distribution" class="chapter">
+   <p class="tag">01 · 주저자 소속 계열</p>
+   <h2>같은 계열 안에서 비교하면</h2>
+   <div class="scenario"><label for="scenario">분석 조건</label>
+    <select id="scenario">
+     <option value="basic">기본 · 비인접 분야의 결합</option>
+     <option value="rare">비인접 중 드문 조합만</option>
+     <option value="strict">토픽 점수 0.20 이상</option>
+     <option value="loose">양수인 토픽 전체</option>
+     <option value="school">같은 해 대학·학과가 확인된 경우</option>
+     <option value="topic">논문 1순위 토픽으로 계열 구분</option>
+     <option value="late">2019–2023년 발행 논문</option>
+     <option value="year">발행연도 과제만 연결</option>
+     <option value="exclusive">여러 집단에 걸친 연차과제 제외</option>
+    </select>
+   </div>
+   <p class="fine" id="scopeNote" aria-live="polite"></p>
+   <div id="plot"></div>
+   <p id="contrast" aria-live="polite"></p>
+   <noscript>그림을 보려면 자바스크립트가 필요함. <a href="analysis/funding/summary.csv">연구비 집계표 내려받기</a></noscript>
+   <details><summary>과제연도별로도 차이가 유지되는가?</summary>
+    <ul class="items">
+     <li>기본 조건에서 융복합과 인접 양쪽에 금액이 확인된 연차과제가 각각 10건 이상인 해만 비교함.</li>
+     <li>공학에서 융복합 쪽 중앙값이 더 높았던 해는 9개 연도 중 5개임. 의학·보건은 9개 중 3개, 자연과학은 8개 중 4개, 인문사회는 2개 중 1개임.</li>
+     <li>2014·2015년 과제는 2016년 이전 발행 논문이, 2022·2023년 과제는 2023년 이후 발행 논문이 빠짐.</li>
+    </ul>
+    <div class="scroll" id="annualDiff" role="region" aria-label="연차별 중앙값 차이" tabindex="0"></div>
+    <p class="fine">각 칸은 융복합 중앙값에서 인접 중앙값을 뺀 금액임. 단위는 만 원, 대시는 어느 한쪽이라도 10건 미만인 경우임. <a href="analysis/funding/baseYears.csv" download>연도별 금액표</a></p>
+   </details>
+  </section>
+  <section id="links" class="chapter">
+   <p class="tag">02 · 논문과 과제의 연결</p>
+   <h2>어느 계열의 연구비가 더 잘 보이는가?</h2>
+   <p class="lead" id="sample"></p>
+   <div class="scroll" tabindex="0" role="region" aria-label="융복합 논문별 등록과 금액 확인" id="counts"></div>
+   <p class="fine">금액 확인율의 분모는 해당 계열의 융복합 논문 수임. 한 논문이 여러 과제에 연결될 수 있고, 한 과제가 여러 논문에 연결될 수도 있음.</p>
+   <details><summary>선택한 조건의 인접·단일 분야까지 비교</summary><div id="allCounts" class="scroll" tabindex="0" role="region" aria-label="모든 집단의 연결 편수"></div></details>
+   <div class="row">
+    <div class="name"><h3>기본 조건의 관측 범위</h3><p>2016–2023년</p></div>
+    <ul class="items">
+     <li>융복합 논문 10,607편 중 성과등록 5,260편, 이 중 금액까지 확인된 논문 3,467편임. 등록 뒤에도 금액을 확인하지 못한 논문은 1,793편임.</li>
+     <li>금액 확인율은 공학 42.1%, 인문사회 7.5%임. 인문사회는 798편 중 60편에 연결된 연차과제 64건만 관측됨.
+      <ul><li>논문의 성과등록 관행, DOI 연결 및 과제 금액 수록 범위에 따라 달라짐. 미연결 논문을 무지원으로 처리할 수 없음.</li></ul></li>
+    </ul>
+   </div>
+   <div class="row"><div class="name"><h3>집계 단위</h3><p>과제번호와 연구연도</p></div>
+    <ul class="items">
+     <li>같은 과제가 같은 해 논문 여러 편을 등록해도 한 집단 안에서는 한 번만 셈. 연도가 바뀌면 별도 연차로 셈.</li>
+     <li>기본 조건의 융복합 연차과제는 중복 제거 후 4,352건임. 이 중 106건이 두 계열 이상에 걸쳐 있으므로 계열별 건수를 합산하면 중복됨.</li>
+     <li>여러 계열 또는 결합 유형에 걸친 과제를 모두 제외하면 공학 융복합의 중앙값은 1.86억 원에서 1.00억 원으로 낮아짐. 남는 과제도 1,981건에서 439건으로 줄어듦.</li>
+    </ul>
+   </div>
+  </section>
+  <section id="rule" class="chapter">
+   <p class="tag">03 · 융복합성의 정의</p>
+   <h2>물리와 반도체가 만나면 왜 제외하는가?</h2>
+   <p class="standfirst">반도체 연구에는 물리·재료·전자공학이 함께 등장할 수 있음. 이 분야들은 같은 이공 분야군에 속하므로 이 조합만으로는 융복합으로 분류하지 않음.</p>
+   <div class="row"><div class="name"><h3>반도체 사례 검산</h3><p>2010–2025년 · <a download href="analysis/funding/case.csv">집계표</a></p></div>
+    <ul class="items">
+     <li>물리·천문학 토픽과 이름에 ‘semiconductor’가 포함된 별도 토픽이 각각 0.10 이상인 논문은 573편임.</li>
+     <li>이공 분야군에만 속한 <b>565편은 제외함.</b> 한 분야만 관측된 논문은 97편, 인접한 여러 분야가 관측된 논문은 468편임.</li>
+     <li>다른 분야군까지 관측된 8편은 물리와 의학 또는 신경과학의 결합으로 포함함.
+      <ul><li>반도체는 토픽명으로 확인함. 반도체 연구 전체를 조사한 편수로 해석할 수 없음.</li></ul></li>
+    </ul>
+   </div>
+   <h3>두 분야의 판정 근거</h3>
+   <div class="pairpicker">
+    <label>첫 분야<select id="fieldA"></select></label><span aria-hidden="true">×</span>
+    <label>둘째 분야<select id="fieldB"></select></label>
+   </div>
+   <p id="decision" aria-live="polite"></p>
+   <p class="fine" id="frequency"></p>
+   <div class="row"><div class="name"><h3>세 분야군</h3><p>OpenAlex 26개 분야</p></div>
+    <ul class="items">
+     <li>분야군을 <b>이공, 생명·의학, 인문사회</b>로 묶음. 두 분야가 같은 군에 속하면 인접한 것으로 처리함.</li>
+     <li>서로 다른 군에 속하더라도 심리학과 신경과학처럼 가까운 11개 쌍을 추가로 제외함. 총 325개 쌍 중 105개는 같은 군, 11개는 인접 예외, 209개는 비인접임.</li>
+     <li>이 구분은 연구자가 정한 보수적 기준임. 이공 내부의 먼 결합도 빠질 수 있고, 의공학처럼 이미 정착한 결합도 포함될 수 있음.</li>
+    </ul>
+   </div>
+   <details><summary>26개 분야와 인접 예외 11쌍</summary>
+    <ul class="items" id="families"></ul>
+    <p><b>서로 다른 분야군 중 제외한 조합</b></p><ul class="items" id="bridges"></ul>
+   </details>
+   <details><summary>논문 한 편의 판정식과 드문 조합의 계산</summary>
+    <p>논문 i에서 OpenAlex 상위 세 토픽 중 점수가 0.10 이상인 고유 분야를 모은 집합을 Fᵢ로 둠. E는 비인접 분야 쌍의 집합임.</p>
+    <div data-formula="" data-tex="D_i=\mathbf{1}\{\exists\, a,b\in F_i,\ \{a,b\}\in E\}"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>D</mi><mi>i</mi></msub><mo>&#x0003D;</mo><mrow><mn mathvariant="bold">1</mn></mrow><mo stretchy="false">&#x0007B;</mo><mo>&#x02203;</mo><mspace width="0.167em" /><mi>a</mi><mo>&#x0002C;</mo><mi>b</mi><mo>&#x02208;</mo><msub><mi>F</mi><mi>i</mi></msub><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><mo stretchy="false">&#x0007B;</mo><mi>a</mi><mo>&#x0002C;</mo><mi>b</mi><mo stretchy="false">&#x0007D;</mo><mo>&#x02208;</mo><mi>E</mi><mo stretchy="false">&#x0007D;</mo></mrow></math></div>
+    <ul class="items">
+     <li>서로 다른 분야 쌍이 E에 하나라도 속하면 융복합 후보로 한 번만 셈. 1·2순위가 가까워도 3순위에 별개 분야가 있으면 포함될 수 있음.</li>
+     <li>분야가 여러 개지만 모두 가까우면 인접, 한 분야만 남으면 단일로 둠. 1순위 점수가 기준 미만이거나 분야를 확인할 수 없으면 미정임.</li>
+    </ul>
+    <div data-formula="" data-tex="S_{ab}=\log_2\!\left(\frac{M_{ab}+5}{O_{ab}+5}\right)"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>S</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub><mo>&#x0003D;</mo><msub><mi>log</mi><mn>2</mn></msub><mspace width="negativethinmathspace" /><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mfrac><mrow><msub><mi>M</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub><mo>&#x0002B;</mo><mn>5</mn></mrow><mrow><msub><mi>O</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub><mo>&#x0002B;</mo><mn>5</mn></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mrow></math></div>
+    <ul class="items">
+     <li>희소성은 2010–2025년 기존 상위 두 토픽 기준의 분야 결합 109,135편을 기준으로 계산함. O는 방향을 합친 관측 편수, M은 같은 분야 칸을 비우고 1·2순위별 합계를 맞춘 기대 편수임.</li>
+     <li>희소성 점수 S가 1 이상이면 5편씩 더한 관측치가 같은 방식으로 보정한 기대치의 절반 이하임. ‘비인접 중 드문 조합만’ 조건에서 이 추가 요건을 적용함.</li>
+    </ul>
+   </details>
+   <div class="row"><div class="name"><h3>판정 기준 변경</h3><p>2010–2025년 전체</p></div>
+    <ul class="items">
+     <li>875,085편 중 융복합 26,710편(3.05%), 인접 89,832편, 단일 758,370편, 미정 173편임. 융복합 중 드문 조합까지 충족한 논문은 13,952편임.</li>
+     <li>기존 1·2순위 분야가 달랐던 후보 109,135편 중 새 기준도 충족한 논문은 25,339편임. 상위 세 토픽으로 범위를 넓혀 1,371편이 추가됨.</li>
+    </ul>
+   </div>
+  </section>
+  <section id="methods" class="chapter">
+   <p class="tag">04 · 자료와 해석</p>
+   <h2>무엇을 비교할 수 있는가?</h2>
+   <div class="row"><div class="name"><h3>계열의 기준</h3><p>주저자의 소속</p></div>
+    <ul class="items">
+     <li>한국 소속 제1저자를 우선하고, 해당하지 않으면 한국 소속 교신저자를 사용함. 논문 소속과 <a href="https://github.com/Gahyoun/korea-university-department-evolution">대학·학과명 자료</a>를 연결함. 같은 우선순위에서 계열이 충돌하면 미확인으로 남김.</li>
+     <li>2016–2023년 480,523편 중 소속 계열을 추정한 357,040편에서 토픽 미정 43편을 제외함. 전체 융복합 15,028편 중 소속 계열이 없는 4,421편도 비교에서 빠짐.</li>
+     <li>의학·보건은 136,285편 중 111,557편을 의약계 단과대학·병원 표기로 분류함. 같은 해 대학·학과만 사용한 조건을 별도로 제공함.</li>
+     <li>소속 계열과 논문 1순위 토픽 계열이 일치한 비율은 두 정보를 모두 아는 357,007편 중 74.3%임. 분야 간 거리 판정과 소속 계열 판정은 각각 수행함.</li>
+    </ul>
+   </div>
+   <div class="row"><div class="name"><h3>과제의 범위</h3><p>2014–2023년 NTIS</p></div>
+    <ul class="items">
+     <li>논문 발행연도와 직전 2개 연도에 속하는 NTIS 등록성과 연결만 사용함. 과제 금액 자료가 세 해 모두 관측 범위에 들어가는 발행연도는 2016–2023년임.</li>
+     <li>정부연구비가 양수이고 총연구비 이하인 연차과제의 명목 금액을 사용함. 논문별 배분액이나 PI 개인 수령액은 확인되지 않음.</li>
+     <li>신청 과제 전체와 탈락 과제가 관측되지 않아 선정률을 계산할 수 없음. 사업 종류, 팀 규모와 연구비 차이가 함께 나타날 수 있어 융복합에 따른 추가 지원액을 추정하기 어려움.</li>
+    </ul>
+   </div>
+   <div class="row"><div class="name"><h3>논문 범위</h3><p>OpenAlex · SCIE·SSCI</p></div>
+    <ul class="items"><li>한국 소속 주저자의 영문 논문과 리뷰를 발행연도별 저널 목록과 ISSN으로 대조함. 개별 논문의 WoS 수록 여부는 별도 확인 필요.</li>
+     <li>연구비 비교 기간 중 2017·2018·2020년 SSCI 목록은 일부만 확보됨. <a href="index.html#annual">연도별 관측 범위</a></li></ul>
+   </div>
+   <div class="sources">
+    <a href="analysis/funding/summary.csv" download>조건별 연구비 CSV</a>
+    <a href="analysis/funding/catalog.csv" download>분야 325쌍 CSV</a>
+    <a href="analysis/funding/allYears.csv" download>연도별 분류 CSV</a>
+    <a href="https://github.com/Gahyoun/korea-interdisciplinary-atlas/tree/main/analysis/funding">계산 코드와 자료 설명 ↗</a>
+   </div>
+  </section>
+ </article>
+</main>
+<footer class="foot">
+ <a href="https://github.com/Gahyoun/korea-interdisciplinary-atlas">GitHub</a>
+ <button id="sizeBtn" aria-pressed="false">글자 확대</button>
+ <button id="contrastBtn" aria-pressed="false">고대비</button>
+ <a href="#top">처음으로 ↑</a>
+</footer>
+</body>
+</html>
