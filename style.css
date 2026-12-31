@@ -262,6 +262,7 @@ cite{font-style:normal;font-weight:700}
 .note-reader article .items{margin:.6rem 0}
 .note-reader pre{margin:1.2rem 0;padding:1.4rem 1.6rem;overflow:auto;border-radius:.6rem;background:#f6f8fe;font:1.3rem/1.7 ui-monospace,Menlo,monospace}
 .note-reader code{padding:.1rem .5rem;border-radius:.4rem;background:#eff3fb;font:.92em ui-monospace,Menlo,monospace}
+.note-reader th,.note-reader td{overflow-wrap:break-word}
 .note-reader td{white-space:normal}
 .note-reader .text{text-align:left}
 .nr-figure{margin:1.6rem 0 2.4rem}

@@ -24,7 +24,7 @@
   }
 
   async function readVault(password) {
-    const [encoded] = await Promise.all([load('vault.js?v=amount1', 'NOTE_VAULT'), load('note-figures.js?v=online1', 'NOTE_FIGURES')]);
+    const [encoded] = await Promise.all([load('vault.js?v=fund1', 'NOTE_VAULT'), load('note-figures.js?v=online1', 'NOTE_FIGURES')]);
     const keyInput = new TextEncoder().encode(password);
     let plain;
     try {
@@ -68,7 +68,7 @@
       .map(line => line.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map(cell => cell.trim().replaceAll('\\|', '|')));
     const wrap = node('div', undefined, 'scroll'), table = node('table'), head = node('thead'), body = node('tbody');
     wrap.tabIndex = 0;
-    const wordy = cell => cell && !/^[-+−±<>≤≥~≈]?\s?\d/.test(cell);
+    const wordy = cell => cell && cell !== '—' && !/^[-+−±<>≤≥~≈]?\s?\d/.test(cell);
     const textual = (rows[0] ?? []).map((_, j) => rows.slice(1).some(cells => wordy(cells[j])));
     rows.forEach((cells, i) => {
       const row = node('tr');
