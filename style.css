@@ -274,15 +274,7 @@ cite{font-style:normal;font-weight:700}
 .nf-track b{position:absolute;top:.9rem;width:1.4rem;height:1.4rem;margin-left:-.7rem;border-radius:50%;background:var(--uni);box-shadow:0 0 0 2px #fff}
 .nf-ticks{display:flex;justify-content:space-between;margin:0 -.6rem 0 -.3rem}
 .nf-axis{min-height:2.4rem;color:var(--soft);font-size:1.3rem}
-.nf-links{border:1px solid var(--line);border-radius:.8rem}
-.nf-links>div{display:flex;align-items:center;gap:.8rem 1.4rem;flex-wrap:wrap;padding:1.2rem 1.6rem}
-.nf-links>div+div{border-top:1px solid var(--line)}
-.nf-links>div>span{flex:1 1 16rem;display:grid}
-.nf-links small{color:var(--soft);font-size:1.3rem}
-.nf-links a,.nf-links button{min-height:3.7rem;padding:.7rem 1.2rem;border:1px solid var(--border);border-radius:.6rem;color:var(--link);font-size:1.4rem;font-weight:700}
-.nf-links button{min-width:9.6rem}
-.nf-links a:hover,.nf-links button:hover{border-color:var(--uni)}
-@media(max-width:600px){.nf-links>div>span{flex-basis:100%}.nf-row{grid-template-columns:10.6rem minmax(0,1fr) 3.8rem;gap:.9rem;font-size:1.3rem}}
+@media(max-width:600px){.nf-row{grid-template-columns:10.6rem minmax(0,1fr) 3.8rem;gap:.9rem;font-size:1.3rem}}
 .note-reader details{margin-top:3.2rem;padding:0 1.8rem;border-radius:.8rem;background:var(--pale)}
 
 @media(min-width:1021px){

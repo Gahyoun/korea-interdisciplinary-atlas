@@ -24,7 +24,7 @@
   }
 
   async function readVault(password) {
-    const [encoded] = await Promise.all([load('vault.js?v=fund1', 'NOTE_VAULT'), load('note-figures.js?v=online1', 'NOTE_FIGURES')]);
+    const [encoded] = await Promise.all([load('vault.js?v=notes2', 'NOTE_VAULT'), load('note-figures.js?v=notes2', 'NOTE_FIGURES')]);
     const keyInput = new TextEncoder().encode(password);
     let plain;
     try {
@@ -39,7 +39,7 @@
       }, key, bytes.subarray(36)));
       const docs = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(plain));
       if (!Array.isArray(docs) || !docs.length || !docs.every(x => typeof x === 'string')) throw new Error('format');
-      // 마지막 항목이 JSON이면 그림과 판정 링크에 쓸 자료임.
+      // 마지막 항목이 JSON이면 그림에 쓸 자료임.
       const data = docs.at(-1).startsWith('{') ? JSON.parse(docs.pop()) : {};
       return { docs, data };
     } finally {

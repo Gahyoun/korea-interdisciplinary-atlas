@@ -186,29 +186,5 @@ function funds(parent, rows) {
   node(parent, 'p', '점은 중앙값, 띠는 가운데 50% 범위임. 인원이 5명 이상인 집단만 표시함.', 'nr-fine');
 }
 
-function judge(parent, key) {
-  const box = node(parent, 'div', undefined, 'nf-links');
-  for (const [name, tail, hint] of [['판정자 1', 'p=1', '첫 번째 판정자에게만 보냄'], ['판정자 2', 'p=2', '두 번째 판정자에게만 보냄'], ['판정 합치기', 'm=' + key.m, '담당자만 씀. 보내지 않음']]) {
-    const line = node(box, 'div');
-    const label = node(line, 'span');
-    node(label, 'strong', name);
-    node(label, 'small', hint);
-    const url = new URL('judge.html#k=' + key.k + '&' + tail, location.href).href;
-    const link = node(line, 'a', '열기');
-    link.href = url;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.setAttribute('aria-label', name + ' 화면 열기');
-    const copy = node(line, 'button', '주소 복사');
-    copy.type = 'button';
-    copy.setAttribute('aria-label', name + ' 주소 복사');
-    copy.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(url); copy.textContent = '복사함'; }
-      catch { copy.textContent = '열어서 복사'; }
-      setTimeout(() => { copy.textContent = '주소 복사'; }, 2000);
-    });
-  }
-}
-
-return { '분야 쌍': (el, data) => pairs(el, data.pairs), '연구비 분포': (el, data) => funds(el, data.funds), '판정 링크': (el, data) => judge(el, data.judge) };
+return { '분야 쌍': (el, data) => pairs(el, data.pairs), '연구비 분포': (el, data) => funds(el, data.funds) };
 })();

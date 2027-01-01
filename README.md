@@ -51,7 +51,7 @@
 - [방법론](https://gahyoun.github.io/korea-interdisciplinary-atlas/methods.html)에 데이터 처리와 계산 방법을 단계별로 정리함. 코드와 집계표는 [`analysis/methods`](analysis/methods/)에 있음. 본문의 집계와 달리 공개본에서 다시 구성한 895,493편을 사용함.
 - '독립분과별 분야 결합' 항목은 인접 분야도 포함하는 별도 분석임. 학과가 따로 있는 53개 분과를 비교함. 코드와 집계표는 [`analysis/disciplines`](analysis/disciplines/)에 있음. 방법론과 같은 895,493편을 사용하므로 분석 조건 변경이 적용되지 않음.
 - 비공개 노트는 암호만 입력하면 최신본이 열림. 푸는 일은 브라우저 안에서만 하며 내려받는 공개 Markdown에는 포함하지 않음.
-- 200편 판정은 `judge.html`에서 함. 판정자는 비공개 노트에 있는 전용 링크로 열고, 답은 자신의 브라우저에만 저장됨. 마친 뒤 판정 코드를 담당자에게 보내면 합치기 화면에서 일치도와 가중 비중을 계산함. 판정표는 [`tools/build_sheet.py`](tools/build_sheet.py), 노트는 [`tools/embed_vault.py`](tools/embed_vault.py)로 암호문을 갱신함.
+- 200편 판정 도구(`judge.html`)는 노트와 별도로 운영함. 응답은 판정자의 브라우저에만 저장됨. 판정표는 [`tools/build_sheet.py`](tools/build_sheet.py), 노트는 [`tools/embed_vault.py`](tools/embed_vault.py)로 암호문을 갱신함.
 - 본문 글꼴은 나눔고딕(SIL OFL 1.1, [라이선스](fonts/LICENSE))임.
 
 [OpenAlex](https://openalex.org/) · [Clarivate 저널 검색](https://mjl.clarivate.com/home) · 독립 연구 프로젝트
