@@ -1,0 +1,24 @@
+#topics .cutHead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:26px 0 14px}
+#topics .cutHead select{max-width:100%;font-size:.92em}
+#cutCsv{color:#2346bf;font-weight:700;font-size:.9em}
+#topics .cutGrid{width:100%;min-width:0;table-layout:fixed;font-variant-numeric:tabular-nums}
+#topics .cutGrid :is(td,th){text-align:right;padding:11px 8px;white-space:normal;word-break:keep-all}
+#topics .cutGrid th:first-child{text-align:left;min-width:0;width:11%}
+#topics .cutGrid :is(td,th):nth-child(2){width:32%;position:relative}
+#cutBody tr{cursor:pointer}
+#cutBody tr:hover,#cutBody .current{background:#f3f6fe}
+#cutBody button{padding:6px 10px;color:#2644bc;font-weight:700;border-radius:6px}
+#cutBody button[aria-pressed=true]{background:#2545c8;color:white}
+#cutBody .cutMark{position:absolute;left:5%;width:calc(100% - 5.5em);top:calc(50% - 5px);height:10px}
+#cutBody .cutMark:before{content:"";display:block;height:100%;width:var(--size);background:#b0c3f7}
+#cutBody .current .cutMark:before{background:#4361ee}
+#topics #cutContext{font-size:.91em;font-weight:700}
+#topics .cutMore{margin:8px 0 22px}
+#topics .cutMore summary{font-size:1em;background:transparent;padding:8px 0}
+@media(max-width:720px){
+ #topics .cutGrid :is(td,th){font-size:1.28rem;padding:10px 3px}
+ #topics .cutGrid :is(td,th):nth-child(n+5),#cutBody .cutMark{display:none}
+ #topics .cutGrid th:first-child{width:22%}
+ #topics .cutGrid :is(td,th):nth-child(2){width:22%}
+ #topics .cutHead label{width:100%;display:grid;gap:6px}
+}

@@ -201,6 +201,7 @@ def publish(d):
     print("quality", metrics)
     cases = {
         "기본 기준": {},
+        "인접 범위 상위 1%": {"close": 23},
         "인접 범위 상위 2%": {"close": 46},
         "인접 범위 상위 10%": {"close": 234},
         "어느 한 지표든 상위 5% 제외": {"near": 117},

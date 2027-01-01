@@ -57,9 +57,6 @@ function reading(){
  showEvidence();
  $('meaning').textContent=(Math.abs(gap)<.0005?'두 유형의 비중 차이가 0.0005%p 미만임.':(gap>0?'독립 연구소':'대학')+'에서 후보 비중이 더 높음.')+' 반올림 전 비율로 차이를 구함. 사례가 적으면 논문 한 편으로도 차이가 달라질 수 있음.';
  renderMath(x);
- const t=x.topics[0],top=t?D.topics[t[0]]:'';
- $('topicNote').textContent='융복합 후보 '+fmt(x.m)+'편에서 국내 소속 주저자 ID '+fmt(x.auth)+'개, 기관 ID '+fmt(x.inst)+'개를 확인함.';
- $('case').textContent=t?'‘'+top+'’이 대표 쌍에서 앞선 후보는 '+fmt(t[2])+'편임. 이 중 대학 소속은 '+fmt(t[6].U||0)+'편, 독립 연구소 소속은 '+fmt(t[6].R||0)+'편임. 두 소속이 함께 확인되면 양쪽에 집계함.':'선택 조건에서 5편 이상 관측된 토픽이 없음.';
  const y0=D.years[0],y1=D.years.at(-1);
  $('timeNote').textContent='두 색인과 두 주저자 조건을 통합하면 2010년 분석 대상 '+fmt(y0.indexed)+'편 중 '+fmt(y0.mixed)+'편('+pct(y0.mixed,y0.indexed)+'), 2025년 '+fmt(y1.indexed)+'편 중 '+fmt(y1.mixed)+'편('+pct(y1.mixed,y1.indexed)+')이 후보임. 관측 범위가 달라 실제 연구 활동의 증가율로 해석하기 어려움.';
 }
@@ -112,13 +109,13 @@ function detail(){
  const el=$('detail');
  if(!chosen){el.innerHTML='<p class="empty">표시할 토픽이 없음. 검색어나 필터 조정 필요.</p>';return}
  const [t,f,n,a,h,ranks,byType={}]=chosen;
- el.innerHTML='<small>'+field(f)+'</small><h3>'+esc(D.topics[t])+'</h3><p>논문 '+fmt(n)+'편　·　주저자 ID '+fmt(a)+'개　·　기관 '+fmt(h)+'곳</p><p class="dist">'+Object.keys(sec).filter(z=>byType[z]).map(z=>sec[z]+' '+fmt(byType[z])+'편').join(' · ')+'</p><h4>주저자 소속 상위 기관</h4>'+(ranks.length?ranks.map(([id,s,v,au],i)=>'<div class="rank"><b>'+(i+1)+'</b>'+esc(D.orgs[id])+'<span><strong>'+fmt(v)+'편</strong> · ID '+fmt(au)+'개</span></div><meter aria-label="'+esc(D.orgs[id])+' 논문 수" min="0" max="'+ranks[0][2]+'" value="'+v+'"></meter>').join(''):'<p>이 토픽에서 5편 이상 관측된 단일 기관이 없음.</p>');
+ el.innerHTML='<small>'+field(f)+'</small><h3>'+esc(t)+'</h3><p>논문 '+fmt(n)+'편　·　주저자 ID '+fmt(a)+'개　·　기관 '+fmt(h)+'곳</p><p class="dist">'+Object.keys(sec).filter(z=>byType[z]).map(z=>sec[z]+' '+fmt(byType[z])+'편').join(' · ')+'</p><h4>함께 관측된 다른 토픽</h4><p class="dist">'+(chosen[7].map(([u,num])=>esc(u)+' '+fmt(num)+'편').join('<br>')||'이 방향으로 5편 이상인 상대 토픽이 없음.')+'</p><h4>주저자 소속 상위 기관</h4>'+(ranks.length?ranks.map(([id,s,v,au],i)=>'<div class="rank"><b>'+(i+1)+'</b>'+esc(id)+'<span><strong>'+fmt(v)+'편</strong> · ID '+fmt(au)+'개</span></div><meter aria-label="'+esc(id)+' 논문 수" min="0" max="'+ranks[0][2]+'" value="'+v+'"></meter>').join(''):'<p>이 토픽에서 5편 이상 관측된 단일 기관이 없음.</p>');
 }
 function directory(){
  const word=$('q').value.toLowerCase().trim(),term=({'양자':'quantum','양자컴퓨팅':'quantum computing','양자 컴퓨팅':'quantum computing','양자계산':'quantum computing','과학계량학':'scientometrics','계량서지학':'bibliometrics','과학학':'scientometrics','scisci':'scientometrics','의료':'medical','유전체':'genom','인공지능':'artificial intelligence','반도체':'semiconductor','에너지':'energy'})[word]||word,f=$('field').value;
- filtered=x.topics.filter(([t,i])=>(f==='all'||i===+f)&&[D.topics[t],field(i),D.en[i]].some(v=>v.toLowerCase().includes(term)));
+ filtered=topicData.filter(([t,i])=>(f==='all'||i===+f)&&[t,field(i),D.en[i]].some(v=>v.toLowerCase().includes(term)));
  let chunk=filtered.slice(pg*limit,(pg+1)*limit);if(!chunk.includes(chosen))chosen=chunk[0];
- $('entries').innerHTML=chunk.map((r,i)=>'<button data-i="'+i+'" aria-pressed="'+(chosen===r)+'"><span>'+esc(D.topics[r[0]])+'</span><strong>'+fmt(r[2])+'</strong></button>').join('')||'<div class="empty">조건에 맞는 토픽이 없음.</div>';
+ $('entries').innerHTML=chunk.map((r,i)=>'<button data-i="'+i+'" aria-pressed="'+(chosen===r)+'"><span>'+esc(r[0])+'</span><strong>'+fmt(r[2])+'</strong></button>').join('')||'<div class="empty">조건에 맞는 토픽이 없음.</div>';
  $('entries').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
   chosen=chunk[i];$('entries').querySelectorAll('button').forEach(e=>e.setAttribute('aria-pressed',e===b));detail();
   if(window.innerWidth<=830)$('detail').scrollIntoView({block:'nearest'});
@@ -148,9 +145,7 @@ function update(){
  const rows=Object.entries(sec).filter(([s])=>x.sectors[s]);
 
  $('sector').innerHTML=table(sectHeaders,rows.map(([s,label])=>{const [n,m,a]=x.sectors[s];return [label,fmt(n),fmt(m),fmt(a),pct(m,n)]}),'소속 유형 간 비교');
- const fs=[...new Set(x.topics.map(r=>r[1]))].sort((a,b)=>field(a).localeCompare(field(b),'ko'));
- $('field').innerHTML='<option value="all">전체 분야</option>'+fs.map(i=>'<option value="'+i+'">'+field(i)+'</option>').join('');
- $('q').value='';pg=0;chosen=null;window.renderTopicPairs(k);directory();
+ window.renderTopicPairs(k);renderCutoffs();
  params();
 }
 // The downloadable note contains only public aggregates for the selected view.
@@ -197,6 +192,8 @@ function saveNote(){
   'O는 관측 편수, E는 순위별 토픽 출현 빈도를 맞춘 기대 편수임. 관측치가 기대치보다 크면 점수가 음수가 됨.','',
   '### 독립분과 비교','',$('disciplineStatus').textContent,'',
   '30개는 기존 조건, 50개는 1천 편 기준을 추가한 결과, 100개는 전 계열 비교도 포함한 결과임. 독립 실험 횟수로 볼 수 없음.','',
+  '### 토픽별 주저자 소속 · '+selected('cutMethod'),'',$('cutRule').textContent,'',
+  '|인접 범위|후보 논문|주저자 ID|기관 ID|대학 논문|연구소 논문|','|---|---|---|---|---|---|',...cutRows().map(r=>'|'+r.slice(0,6).join('|')+'|'),'',
   '- '+$('topicNote').textContent,'- '+$('case').textContent,'',
   '## 연도별 기관 비교','','2010–2025년 전 기간에 선택한 저널 색인과 저자 조건을 적용함. 대학·연구소 모두에 해당하는 논문은 '+compareName()+'함.','',
   mdTable('trendTable'),'',
@@ -222,7 +219,7 @@ $('export').onclick=()=>{
  const head=['발행 연도','색인','저자','분석 대상 논문','융복합 후보','비중','후보 주저자 ID','후보 소속 기관','1순위 0.10 이상','0.20 기준 후보','두 색인 일치','NTIS 보완'];
  csv('분야결합_'+k,[head,[selected('year'),selected('index'),selected('role'),x.n,x.m,share(x.m,x.n),x.auth,x.inst,x.el,x.m20,x.dual,x.supp],[],sectHeaders,...Object.entries(x.sectors).map(([s,[n,m,a]])=>[sec[s],n,m,a,pct(m,n)]),[],['세부 토픽 A','세부 토픽 B','편수','비중'],...window.topicPairs.groups[k].rows.map(([a,b,n])=>[window.topicPairLabel(a),window.topicPairLabel(b),n,pct(n,x.m)]),['5편 미만 조합 합계','',window.topicPairs.groups[k].other,pct(window.topicPairs.groups[k].other,x.m)]]);
 };
-$('exportTopics').onclick=()=>csv('토픽별기관_'+k,[['기간','색인','주저자','토픽','분야','논문','주저자 ID','기관 수','대학 논문','연구소 논문','의료기관 논문','기업 논문','기타 논문','기관명','유형','기관 논문','기관 주저자 ID'],...filtered.flatMap(([t,f,n,a,h,ls,types={}])=>(ls.length?ls:[[]]).map(([id,s,m,v])=>[selected('year'),selected('index'),selected('role'),D.topics[t],field(f),n,a,h,...Object.keys(sec).map(s=>types[s]||0),D.orgs[id],sec[s],m,v]))]);
+$('exportTopics').onclick=()=>csv('토픽별기관_'+k+'_'+$('cutMethod').value+cutPercent,[['판정','인접 범위','기간','색인','주저자','토픽','분야','논문','주저자 ID','기관 수','대학 논문','연구소 논문','의료기관 논문','기업 논문','기타 논문','기관명','유형','기관 논문','기관 주저자 ID'],...filtered.flatMap(([t,f,n,a,h,ls,types={}])=>(ls.length?ls:[[]]).map(([id,s,m,v])=>[selected('cutMethod'),cutPercent+'%',selected('year'),selected('index'),selected('role'),t,field(f),n,a,h,...Object.keys(sec).map(s=>types[s]||0),id,sec[s],m,v]))]);
 $('exportAnnual').onclick=()=>csv('연도별_관측범위_2010_2025',[[...annualHeaders,'영문 논문','국내 제1저자','국내 교신저자','두 조건 동시','저널 ISSN 확인','목록 주의'],...annualRows.map((r,i)=>{const y=D.years[i];return [...r,y.eng,y.first_kr,y.corr_kr,y.both_kr,y.venue,[2011,2012,2013].includes(r[0])?'SCIE 부분':[2017,2018,2020].includes(r[0])?'SSCI 부분':r[0]===2010?'SCIE JCR 대조':'']})]);
 $('year').innerHTML='<option value="0">전체 (2010–2025)</option>'+[...D.years].reverse().map(y=>'<option value="'+y.yr+'">'+y.yr+'년</option>').join('');
 
@@ -231,13 +228,15 @@ $('q').oninput=$('field').onchange=()=>{pg=0;directory()};
 window.addEventListener('restyle',drawTrend);
 function params(){
  const url=new URL(location.href);
- for(const [name,val] of [['view',k],['omit',$('omit').checked?'1':''],['metric',$('metric').value==='both'?'':$('metric').value],['review',$('evMode').value==='core'?'core':''],['pairs','']]){
+ for(const [name,val] of [['view',k],['omit',$('omit').checked?'1':''],['metric',$('metric').value==='both'?'':$('metric').value],['review',$('evMode').value==='core'?'core':''],['cut',cutPercent===5?'':cutPercent],['cutmethod',$('cutMethod').value==='mix'?'':$('cutMethod').value],['pairs','']]){
   if(val)url.searchParams.set(name,val);else url.searchParams.delete(name)
  }
  history.replaceState(null,'',url);
 }
 function restoreFilters(){
  const saved=new URLSearchParams(location.search),code=Number(saved.get('view'));
+ cutPercent=cutLevels.includes(+saved.get('cut'))?+saved.get('cut'):5;
+ $('cutMethod').value=['core','fixed','wide'].includes(saved.get('cutmethod'))?saved.get('cutmethod'):'mix';
  const init=Number.isInteger(code)&&D.groups[code]?code:0;
  $('year').value=Math.floor(init/100);$('index').value=Math.floor(init%100/10);$('role').value=init%10;
  $('evMode').value=saved.get('review')==='core'?'core':'all';
@@ -251,10 +250,11 @@ $('metric').onchange=()=>{drawTrend();params()};
 $('heroMetric').onchange=drawHero;
 $('apply').onclick=()=>document.querySelector('a[href="#orgs"]').click();
 $('filters').onreset=()=>{
+ cutPercent=5;$('cutMethod').value='mix';$('field').value='all';$('q').value='';
  $('omit').checked=false;$('metric').value='both';$('evMode').value='all';
  setTimeout(update);
 };
-initEvidence();annual();restoreFilters();
+cutSetup();initEvidence();annual();restoreFilters();
 new ResizeObserver(()=>{drawTrend();syncToc()}).observe($('plot'));
 new ResizeObserver(drawHero).observe($('heroPlot'));
 if(location.hash)visit(location.hash);

@@ -22,10 +22,13 @@
   <script src="topic-view.js?v=screen2" defer></script>
   <script src="disciplines.js?v=screen2" defer></script>
   <link rel="stylesheet" href="evidence.css?v=1">
-  <script src="analysis/evidence/summary.js?v=1" defer></script>
+  <script src="analysis/evidence/summary.js?v=cuts1" defer></script>
   <script src="evidence.js?v=1" defer></script>
-  <script src="app.js?v=online1" defer></script>
-  <script src="lock.js?v=notes2" defer></script>
+  <link rel="stylesheet" href="cut-view.css?v=cuts1">
+  <script src="analysis/evidence/affiliations.js?v=cuts1" defer></script>
+  <script src="cut-view.js?v=cuts1" defer></script>
+  <script src="app.js?v=cuts1" defer></script>
+  <script src="lock.js?v=cuts1" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">본문 바로가기</a>
@@ -125,8 +128,8 @@
     <div class="scroll" tabindex="0" role="region" aria-label="절별 판정 기준"><table>
      <thead><tr><th scope="col">기준</th><th scope="col">후보</th><th scope="col" class="text">쓰는 곳</th></tr></thead>
      <tbody>
-      <tr><th scope="row">초록·참고문헌 기준</th><td>2,225 / 875,085</td><td class="text">첫 그림, <a href="#evidence">초록·참고문헌 재분석</a></td></tr>
-      <tr><th scope="row">제목 기준(이전)</th><td>830 / 875,085</td><td class="text"><a href="#findings">제목 기준과 연구비</a>, 01–04, 06–08, <a href="funding.html">10</a></td></tr>
+      <tr><th scope="row">초록·참고문헌 기준</th><td>2,225 / 875,085</td><td class="text">첫 그림, <a href="#evidence">초록·참고문헌 재분석</a>, <a href="#topics">04 소속 비교(기본 5%)</a></td></tr>
+      <tr><th scope="row">제목 기준(이전)</th><td>830 / 875,085</td><td class="text"><a href="#findings">제목 기준과 연구비</a>, 01–03, 06–08, <a href="funding.html">10</a></td></tr>
       <tr><th scope="row">인접 분야도 포함</th><td>별도 895,493편</td><td class="text"><a href="#disciplines">05 독립분과</a>, <a href="methods.html">09 방법론</a></td></tr>
      </tbody></table></div>
    </div>
@@ -201,7 +204,7 @@
    </details>
    <details id="evThreshold"><summary>판정 기준을 바꿀 때 남는 편수</summary>
     <div class="scroll" id="evCompare" tabindex="0"></div>
-    <p>기준 하나만 바꾼 뒤 26,710편을 다시 집계함. 분석자가 정한 경계에 따른 차이임. 표본오차에 따른 신뢰구간으로 해석하기 어려움.</p>
+    <p>기준 하나만 바꾼 뒤 26,710편을 다시 집계함. 기본 인접 범위는 상위 5%임. <a href="#topics">04절에 주저자와 기관도 인접 범위별로 정리함.</a> 분석자가 정한 경계에 따른 차이임. 표본오차에 따른 신뢰구간으로 해석하기 어려움.</p>
     <a href="analysis/evidence/sensitivity.csv" download>조건별 CSV</a>
    </details>
    <details id="evPairs"><summary>재판정 후 세부 토픽 조합 찾기</summary>
@@ -221,7 +224,7 @@
     <div class="scroll" id="evTrendTable" tabindex="0"></div>
     <button class="btn" id="evExport">연도별 비교표 저장</button>
    </details>
-   <p class="evFoot">아래 기관·연구비 분석은 비교를 위해 보존한 이전 제목 판정 기준임. 새 판정의 기관별 수치는 위 연도별 비교표에서 확인할 수 있음.</p>
+   <p class="evFoot">다음 절의 연구비 비교는 이전 제목 기준임. 새 판정에 따른 주저자와 기관 수는 <a href="#topics">04절에서 인접 범위별로 비교</a>함.</p>
   </section>
   <section id="findings" class="chapter">
    <p class="tag">이전 분석 · 제목 기준 · 전체 기간 고정</p>
@@ -420,12 +423,39 @@
   </section>
 
   <section id="topics" class="chapter">
-   <p class="tag">04 · 비교 · 이전 제목 기준</p>
+   <p class="tag">04 · 초록과 참고문헌 재판정</p>
    <h2>토픽별 주저자의 소속</h2>
+   <p class="dek">두 토픽이 얼마나 가까우면 같은 분야로 볼 것인가. 유사도 상위 1%에서 10%까지 인접 범위를 넓혀 가며, 후보로 남는 논문과 국내 주저자의 소속을 비교함.</p>
+   <div class="cutHead">
+    <label>판정 방법　<select id="cutMethod">
+     <option value="mix">세 기준 동시 변경 · 핵심 + 확장</option>
+     <option value="core">세 기준 동시 변경 · 핵심만</option>
+     <option value="fixed">초록 5% 고정 · 핵심만</option>
+     <option value="wide">초록 5% 고정 · 핵심 + 확장</option>
+    </select></label><button type="button" id="cutCsv">기준별 비교 CSV ↓</button>
+   </div>
+   <p id="cutRule" class="fine"></p>
+   <figure>
+    <p id="cutContext"></p>
+    <table class="cutGrid" aria-label="인접 범위별 재판정 결과">
+     <thead><tr><th scope="col">인접 범위</th><th scope="col">논문 수</th><th scope="col">주저자 ID</th><th scope="col">기관 ID</th><th scope="col">대학 논문</th><th scope="col">연구소 논문</th></tr></thead>
+     <tbody id="cutBody"></tbody>
+    </table>
+    <figcaption>비율을 누르면 이 절의 토픽 목록과 기관별 편수가 함께 바뀜. 대학과 독립 연구소가 한 논문에 함께 있으면 양쪽에 한 번씩 집계함. 다른 절의 판정 기준은 유지함.</figcaption>
+   </figure>
+   <details class="cutMore">
+    <summary>3,944편과 2,225편의 차이</summary>
+    <ul class="items">
+     <li>전 기간 26,710편을 검토함. 토픽마다 나머지 2,341개 중 가까운 23·46·117·234개를 각각 상위 1·2·5·10%로 정함. 이 비율은 논문 표집률과 무관함.</li>
+     <li>제목 어휘와 학술지 구성에서 모두 인접 범위 밖인 논문은 순서대로 9,927·7,182·3,944·2,044편임. 이 단계의 영향만 보려면 ‘초록 5% 고정 · 핵심만’을 선택함.</li>
+     <li>5%에서 3,944편 중 초록과 참고문헌까지 통과한 핵심 후보는 1,656편임. 확장 후보 569편을 더하면 2,225편임. 확장 중 562편은 첫 범위 밖이며, 7편은 처음 3,944편 중 다른 토픽 쌍이 통과한 경우임. 같은 논문은 핵심을 우선해 한 번만 셈.</li>
+     <li>제목·학술지 중 하나라도 가장 가까운 1%에 들면 항상 제외함. 따라서 1%에서는 확장 후보가 없음. 논문 자체의 초록과 각 토픽의 일치도, 참고문헌의 분야별 최소 비중 등 <a href="#evRules">근거 요건</a>은 고정함.</li>
+    </ul>
+   </details>
    <div class="row">
     <div class="name"><h3>주저자와 기관</h3><p>OpenAlex 고유 ID 기준</p></div>
     <ul class="items">
-     <li id="topicNote"></li>
+     <li id="topicNote" aria-live="polite"></li>
      <li>주저자 수는 OpenAlex의 고유 저자 ID 수임.
       <ul><li>한 사람의 기록이 여러 ID로 나뉘거나 동명이인의 기록이 합쳐질 수 있음.</li></ul></li>
     </ul>
@@ -433,7 +463,7 @@
    </div>
    <div class="row">
     <div class="name"><h3>편수가 가장 많은 토픽</h3><p>대표 쌍 중 앞선 토픽</p></div>
-    <ul class="items"><li id="case"></li></ul>
+    <ul class="items"><li id="case"></li><li>앞선 토픽의 명칭만 표시함. 예를 들어 나노입자 약물전달이 다른 주제와 결합한 경우는 남을 수 있지만 첨단 약물전달 시스템과의 쌍은 네 기준에서 모두 제외함.</li></ul>
    </div>
    <details id="browse">
     <summary>토픽별 소속 기관 찾아보기</summary>
@@ -445,7 +475,7 @@
      </div>
      <div id="detail" aria-live="polite"></div>
     </div>
-    <p class="fine">대표 쌍에서 순위가 앞선 토픽으로 묶음. 2·3순위 쌍만 인정된 논문은 2순위 토픽을 사용함. 5편 이상인 토픽만 표시함. 기관별로 같은 논문을 한 번만 집계하고, 토픽별로 5편 이상 확인된 상위 8개 기관까지 표시함.</p>
+    <p class="fine">핵심 쌍을 우선하고 같은 등급이면 1·2, 1·3, 2·3순위 조합 순서로 대표 쌍을 정함. 대표 쌍에서 순위가 앞선 토픽으로 묶음. 2·3순위 쌍만 인정된 논문은 2순위 토픽을 사용함. 대표 쌍에서 앞선 토픽별로 5편 이상일 때 목록에 표시함. 함께 관측된 토픽도 같은 순서로 5편 이상인 경우만 표시함. 기관별로 같은 논문을 한 번만 집계하고, 토픽별로 5편 이상 확인된 상위 8개 기관까지 표시함.</p>
    </details>
   </section>
 

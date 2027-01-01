@@ -74,3 +74,32 @@ assert len(S["pairs"]) == len(set((a, b) for a, b, c, d, n in S["pairs"]))
 other = N - sum(r[-1] for r in S["pairs"])
 assert S["distinct"] - len(S["pairs"]) <= other <= 4 * (S["distinct"] - len(S["pairs"]))
 print("검산 통과", g["n"], N, "153개 집계, 16개 연도, 3개 검토 범위, 전체 공개 조합")
+
+A = js(root / "affiliations.js", "window.TOPIC_SCOPES=")
+for mode in ("mix", "core", "fixed", "wide"):
+    for p in (1, 2, 5, 10):
+        block = A[mode + str(p)]
+        if isinstance(block, str):
+            block = A[block]
+        assert block.keys() == S["groups"].keys()
+        if mode == "mix":
+            name = "기본 기준" if p == 5 else f"인접 범위 상위 {p}%"
+            assert block["0"]["m"] == S["variations"][name]
+        for k, v in block.items():
+            b = S["groups"][k]
+            assert 0 <= v["m"] <= b["n"]
+            if p == 5:
+                cols = ("0", "1") if mode in ("mix", "wide") else ("0",)
+                assert v["m"] == sum(b.get(c, 0) for c in cols)
+                for sector in ("U", "R"):
+                    assert v["types"].get(sector, 0) == sum(b.get(sector.lower() + c, 0) for c in cols)
+            if int(k) < 100:
+                assert v["m"] == sum(block[str(y * 100 + int(k))]["m"] for y in range(2010, 2026))
+            assert sum(t[2] for t in v["topics"]) <= v["m"]
+            for t, f, n, a, i, orgs, types, partners in v["topics"]:
+                assert n >= 5 and a <= v["auth"] and i <= v["inst"]
+                assert max(types.values()) <= n and len(orgs) <= 8
+                assert all(5 <= count <= n for _, _, count, _ in orgs)
+                assert all(5 <= count <= n and other != t for other, count in partners)
+                assert sum(count for _, count in partners) <= n
+print("소속 비교 검산 통과", len(A), "가지 판정 조건")
