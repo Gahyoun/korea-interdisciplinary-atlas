@@ -344,7 +344,7 @@ page = f'''<!doctype html>
   <script src="figures.js?v=distance1" defer></script>
   <script src="nav.js?v=note2" defer></script>
   <script src="methods.js?v=note2" defer></script>
-  <script src="lock.js?v=notes6" defer></script>
+  <script src="lock.js?v=notes7" defer></script>
 </head>
 <body>
 <!-- tools/build_methods.py로 만든 파일. 직접 고치지 않음. -->
